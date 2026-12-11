@@ -61,3 +61,13 @@ screen.
   return. True push (`events.watch`) needs a public HTTPS webhook — a
   server this app doesn't have — so fast polling is the compromise.
 - Signing out keeps the saved calendar selection.
+
+## Deploy (GitHub Pages)
+
+Pushes to `main` build and publish to
+<https://phoebejaffe.github.io/what-am-i-doing/> via
+`.github/workflows/deploy.yml`. The workflow sets `VITE_BASE` to the repo
+path and injects `VITE_GOOGLE_CLIENT_ID` (public, not a secret), so no
+`.env` or secrets are needed in CI. For sign-in to work on the deployed
+site, `https://phoebejaffe.github.io` must be added under Authorized
+JavaScript origins on the OAuth client — same console step as localhost.

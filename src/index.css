@@ -1,0 +1,343 @@
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #0b0b0d;
+  color: #fff;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.muted {
+  color: #8e8e93;
+}
+
+.error {
+  color: #ff6961;
+}
+
+/* ---------- full-screen prompts (sign-in / picker) ---------- */
+
+.screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vmin;
+  padding: 4vmin;
+}
+
+.app-title {
+  margin: 0;
+  font-size: clamp(2rem, 5vmin, 4rem);
+  font-weight: 700;
+}
+
+.primary {
+  background: #fff;
+  color: #0b0b0d;
+  font-weight: 600;
+  font-size: clamp(1rem, 2.4vmin, 1.6rem);
+  padding: 0.7em 2em;
+  border-radius: 999px;
+}
+
+.primary:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.cal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vmin;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.cal-row {
+  display: flex;
+  align-items: center;
+  gap: 1.5vmin;
+  font-size: clamp(1.1rem, 2.8vmin, 2rem);
+  cursor: pointer;
+  padding: 0.4vmin 1vmin;
+  border-radius: 8px;
+}
+
+.cal-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cal-row input[type='checkbox'] {
+  width: 2.4vmin;
+  height: 2.4vmin;
+  min-width: 16px;
+  min-height: 16px;
+}
+
+.cal-dot {
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---------- display ---------- */
+
+.display {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.display-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 4vmin;
+  padding: 4vmin 5vmin 2vmin;
+}
+
+.agenda {
+  flex: 3;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* safe centering: rows center when they fit, scroll from the top when
+     they overflow a small window */
+  justify-content: safe center;
+  gap: 1.6vmin;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.ev {
+  display: flex;
+  align-items: baseline;
+  gap: 2vmin;
+  line-height: 1.15;
+}
+
+.ev-time {
+  flex-shrink: 0;
+  min-width: 14ch;
+  font-variant-numeric: tabular-nums;
+  color: #636366;
+  font-size: clamp(0.85rem, 2.2vmin, 1.6rem);
+  white-space: nowrap;
+}
+
+.ev-title {
+  color: #8e8e93;
+  font-size: clamp(1.1rem, 2.8vmin, 2.2rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ev.past .ev-title {
+  color: #6e6e73;
+}
+
+.ev.current .ev-time {
+  color: #aeaeb2;
+  font-size: clamp(1rem, 2.6vmin, 2rem);
+}
+
+.ev.current .ev-title {
+  color: #fff;
+  font-weight: 700;
+  font-size: clamp(2rem, 6vmin, 6rem);
+}
+
+.ev.free .ev-time {
+  color: #aeaeb2;
+  font-size: clamp(1rem, 2.6vmin, 2rem);
+}
+
+.ev.free .ev-title {
+  color: #fff;
+  font-weight: 700;
+  font-size: clamp(1.6rem, 4.5vmin, 4.5rem);
+}
+
+.ev.allday .ev-time {
+  min-width: 14ch;
+  font-style: italic;
+}
+
+/* ---------- ring ---------- */
+
+.ring-side {
+  flex: 2;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring {
+  position: relative;
+  /* bounded by both the column width and the main area's height */
+  width: min(100%, 62dvh);
+}
+
+.ring svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.13);
+  stroke-width: 7;
+}
+
+.ring-fill {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
+}
+
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: clamp(1.6rem, 8vmin, 7rem);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- bottom timeline ---------- */
+
+.timeline {
+  flex: 0 0 auto;
+  height: clamp(30px, 5vh, 56px);
+  padding: 0 1.2vmin 1.2vmin;
+}
+
+.timeline-lanes {
+  position: relative;
+  height: 100%;
+}
+
+.tl-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.tl-event {
+  position: absolute;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.tl-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  transition: width 0.25s linear;
+}
+
+.tl-now {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: #fff;
+  border-radius: 1px;
+}
+
+/* ---------- corner controls ---------- */
+
+.corner {
+  position: fixed;
+  top: 1vmin;
+  right: 1.5vmin;
+  display: flex;
+  gap: 1.5vmin;
+  opacity: 0.18;
+  transition: opacity 0.15s;
+  font-size: clamp(0.75rem, 1.8vmin, 1.1rem);
+}
+
+.corner:hover {
+  opacity: 0.85;
+}
+
+/* ---------- portrait / narrow windows: stack the two panels ---------- */
+
+@media (max-aspect-ratio: 4/5) {
+  .display-main {
+    flex-direction: column;
+    gap: 2vmin;
+    /* extra top room so the corner controls don't overlap the agenda */
+    padding-top: 7vmin;
+  }
+
+  .agenda {
+    flex: 1;
+    width: 100%;
+  }
+
+  .ring-side {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .ring {
+    width: min(100%, 34dvh);
+  }
+
+  .ev-time {
+    min-width: 12ch;
+  }
+}
+
+/* Very short windows: tighten the row stack so more of the day fits. */
+@media (max-height: 480px) {
+  .agenda {
+    gap: 0.8vmin;
+  }
+
+  .display-main {
+    padding-top: 2vmin;
+    padding-bottom: 1vmin;
+  }
+}

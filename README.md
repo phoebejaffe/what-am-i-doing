@@ -1,0 +1,63 @@
+# What Am I Doing?
+
+A full-screen, glanceable "what should I be doing right now" display: it
+reads your Google Calendar events for today and renders the current,
+previous, and upcoming events next to a clock-style progress ring — styled
+after the Time Block iOS Live Activity (`time-block/ios/App/TimeBlockWidget/TimeBlockLiveActivity.swift`).
+
+## Layout
+
+- **Left:** the day's agenda. Each row shows `start – end` and the title.
+  The current event is large and white; past/upcoming events are gray.
+  Between events a "Free until …" row fills the current slot; all-day
+  events pin to the top.
+- **Right:** a circular progress ring that fills clockwise through the
+  current event (soonest-ending if several overlap), with the remaining
+  time counting down inside it. Between events it dims and counts down to
+  the next start.
+- **Bottom sliver:** a linear-time bar of the window **now −1h … +3h**.
+  Every event is a rect positioned by absolute time, colored by its
+  calendar, with the elapsed portion filled brighter. Overlapping events
+  pack into lanes; hour ticks and a white now-line mark the timeline.
+
+## Run
+
+```bash
+cp .env.example .env   # set VITE_GOOGLE_CLIENT_ID
+npm install
+npm run dev            # http://localhost:3470
+```
+
+`?demo` in the URL skips auth and renders fake events for development.
+
+### Google OAuth
+
+Uses the same OAuth **Web application** client as Time Block (same GCP
+project `time-blocker-502417`), with its two read scopes:
+
+- `https://www.googleapis.com/auth/calendar.events.readonly`
+- `https://www.googleapis.com/auth/calendar.calendarlist.readonly`
+
+The client only accepts registered **Authorized JavaScript origins**, so
+this app's dev origin must be added at
+https://console.cloud.google.com/apis/credentials (edit the OAuth client):
+
+- `http://localhost:3470`
+- `http://127.0.0.1:3470`
+
+Auth is the GIS token-client (implicit) flow — **no backend**. Tokens live
+~1h and are silently re-requested before expiry while the Google session
+is alive. A 401/403 from the Calendar API drops back to the sign-in
+screen.
+
+## Data flow
+
+- `calendarList.list` → calendar picker (selection persists in
+  `localStorage` as `waid.calendars`; the signed-in flag is
+  `waid.signed-in`).
+- `events.list` per selected calendar over [today 00:00, +48h),
+  `singleEvents=true` to expand recurring events.
+- **Freshness:** repolled every 10s plus on window focus / visibility
+  return. True push (`events.watch`) needs a public HTTPS webhook — a
+  server this app doesn't have — so fast polling is the compromise.
+- Signing out keeps the saved calendar selection.

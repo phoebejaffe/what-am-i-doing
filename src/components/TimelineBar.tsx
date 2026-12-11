@@ -98,7 +98,6 @@ export function TimelineBar({ events, now }: { events: CalEvent[]; now: number }
         {ticks.map((t) => (
           <div className="tl-mark" key={t} style={{ left: pct(t) }}>
             <span className="tl-mark-tick" />
-            <span className="tl-mark-label">{fmtHour(w0 + t * span)}</span>
           </div>
         ))}
       </div>

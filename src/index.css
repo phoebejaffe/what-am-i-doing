@@ -150,7 +150,7 @@ button {
 .ev {
   display: flex;
   align-items: center;
-  gap: 2vmin;
+  gap: 1vmin;
   line-height: 1.15;
 }
 
@@ -260,8 +260,8 @@ button {
   padding: 0 1.2vmin 1.2vmin;
 }
 
-/* hour-boundary marks: a short tick a couple px off each edge of the bar
-   with a small centered time label just outside it */
+/* hour-boundary marks: a short tick a couple px off each edge of the bar;
+   the top tick carries a small centered time label */
 .tl-marks {
   position: relative;
   height: 20px;
@@ -272,6 +272,7 @@ button {
 }
 
 .tl-marks-bottom {
+  height: 7px;
   margin-top: 2px;
 }
 

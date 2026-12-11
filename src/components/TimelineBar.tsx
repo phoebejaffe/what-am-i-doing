@@ -54,21 +54,22 @@ export function TimelineBar({ events, now }: { events: CalEvent[]; now: number }
   })
   const lanes = Math.max(1, laneEnds.length)
 
-  // Subtle tick at each hour boundary inside the window.
-  const firstHour = new Date(w0)
-  firstHour.setMinutes(0, 0, 0)
-  const ticks: number[] = []
-  for (let t = firstHour.getTime() + 3_600_000; t < w1; t += 3_600_000) {
-    ticks.push((t - w0) / span)
+  // Labeled tick at each hour boundary; fainter unlabeled ticks at the
+  // intervening quarter-hours.
+  const firstQuarter = new Date(w0)
+  firstQuarter.setMinutes(0, 0, 0)
+  const marks: { t: number; hour: boolean }[] = []
+  for (let t = firstQuarter.getTime() + 900_000; t < w1; t += 900_000) {
+    marks.push({ t: (t - w0) / span, hour: t % 3_600_000 === 0 })
   }
 
   return (
     <div className="timeline" role="img" aria-label="Events from an hour ago to three hours from now">
       <div className="tl-marks" aria-hidden="true">
-        {ticks.map((t) => (
-          <div className="tl-mark" key={t} style={{ left: pct(t) }}>
-            <span className="tl-mark-label">{fmtHour(w0 + t * span)}</span>
-            <span className="tl-mark-tick" />
+        {marks.map((m) => (
+          <div className="tl-mark" key={m.t} style={{ left: pct(m.t) }}>
+            {m.hour && <span className="tl-mark-label">{fmtHour(w0 + m.t * span)}</span>}
+            <span className={m.hour ? 'tl-mark-tick' : 'tl-mark-tick minor'} />
           </div>
         ))}
       </div>

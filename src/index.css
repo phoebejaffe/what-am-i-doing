@@ -260,37 +260,22 @@ button {
   padding: 0 1.2vmin 1.2vmin;
 }
 
-/* hour-boundary marks: a short tick a couple px off each edge of the bar;
-   the top tick carries a small centered time label */
+/* hour-boundary marks: a short tick a couple px above the bar carrying a
+   small centered time label */
 .tl-marks {
   position: relative;
   height: 20px;
-}
-
-.tl-marks-top {
   margin-bottom: 2px;
-}
-
-.tl-marks-bottom {
-  height: 7px;
-  margin-top: 2px;
 }
 
 .tl-mark {
   position: absolute;
+  bottom: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   transform: translateX(-50%);
-}
-
-.tl-marks-top .tl-mark {
-  bottom: 0;
-}
-
-.tl-marks-bottom .tl-mark {
-  top: 0;
 }
 
 .tl-mark-tick {

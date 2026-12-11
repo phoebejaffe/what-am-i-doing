@@ -64,7 +64,7 @@ export function TimelineBar({ events, now }: { events: CalEvent[]; now: number }
 
   return (
     <div className="timeline" role="img" aria-label="Events from an hour ago to three hours from now">
-      <div className="tl-marks tl-marks-top" aria-hidden="true">
+      <div className="tl-marks" aria-hidden="true">
         {ticks.map((t) => (
           <div className="tl-mark" key={t} style={{ left: pct(t) }}>
             <span className="tl-mark-label">{fmtHour(w0 + t * span)}</span>
@@ -93,13 +93,6 @@ export function TimelineBar({ events, now }: { events: CalEvent[]; now: number }
           </div>
         ))}
         <div className="tl-now" style={{ left: pct(PAST_MS / span) }} />
-      </div>
-      <div className="tl-marks tl-marks-bottom" aria-hidden="true">
-        {ticks.map((t) => (
-          <div className="tl-mark" key={t} style={{ left: pct(t) }}>
-            <span className="tl-mark-tick" />
-          </div>
-        ))}
       </div>
     </div>
   )

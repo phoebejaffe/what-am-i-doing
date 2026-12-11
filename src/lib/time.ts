@@ -1,13 +1,10 @@
 // Time formatting helpers matching the Live Activity's conventions.
 
-const timeFmt = new Intl.DateTimeFormat(undefined, {
-  hour: 'numeric',
-  minute: '2-digit',
-})
-
-/** "11:35 AM" — locale-shortened clock time. */
+/** "11:35a" — 12-hour clock time with a compact meridiem. */
 export function fmtTime(ms: number): string {
-  return timeFmt.format(new Date(ms))
+  const d = new Date(ms)
+  const h = d.getHours()
+  return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}${h < 12 ? 'a' : 'p'}`
 }
 
 /** "9:00 – 10:00 AM" range label for an agenda row. */

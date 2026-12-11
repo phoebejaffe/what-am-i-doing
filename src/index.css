@@ -119,7 +119,9 @@ button {
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: center;
+  /* stretch (not center) so .agenda gets the full height — its own
+     justify-content centers the rows inside it */
+  align-items: stretch;
   gap: 4vmin;
   padding: 4vmin 5vmin 2vmin;
 }
@@ -133,14 +135,21 @@ button {
   /* safe centering: rows center when they fit, scroll from the top when
      they overflow a small window */
   justify-content: safe center;
-  gap: 1.6vmin;
   overflow-y: auto;
   scrollbar-width: none;
 }
 
+/* Rows live inside an inner column that gets zoomed up to fill spare
+   vertical space (inline style zoom from Display). */
+.agenda-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6vmin;
+}
+
 .ev {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 2vmin;
   line-height: 1.15;
 }
@@ -168,24 +177,30 @@ button {
 
 .ev.current .ev-time {
   color: #aeaeb2;
-  font-size: clamp(1rem, 2.6vmin, 2rem);
+  font-size: clamp(1.1rem, 3vmin, 2.4rem);
 }
 
 .ev.current .ev-title {
   color: #fff;
   font-weight: 700;
-  font-size: clamp(2rem, 6vmin, 6rem);
+  font-size: clamp(2.4rem, 8vmin, 9rem);
+  /* the headline event wraps to two lines rather than clipping */
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .ev.free .ev-time {
   color: #aeaeb2;
-  font-size: clamp(1rem, 2.6vmin, 2rem);
+  font-size: clamp(1.1rem, 3vmin, 2.4rem);
 }
 
 .ev.free .ev-title {
   color: #fff;
   font-weight: 700;
-  font-size: clamp(1.6rem, 4.5vmin, 4.5rem);
+  font-size: clamp(1.8rem, 5.5vmin, 5.5rem);
+  white-space: normal;
 }
 
 .ev.allday .ev-time {
@@ -251,6 +266,9 @@ button {
 .timeline-lanes {
   position: relative;
   height: 100%;
+  /* empty stretches between events read as a dark-grey gap */
+  background: rgba(255, 255, 255, 0.09);
+  border-radius: 5px;
 }
 
 .tl-tick {

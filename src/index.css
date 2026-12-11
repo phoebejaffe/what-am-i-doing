@@ -177,7 +177,6 @@ button {
 
 .ev.current .ev-time {
   color: #aeaeb2;
-  font-size: clamp(1.1rem, 3vmin, 2.4rem);
 }
 
 .ev.current .ev-title {
@@ -193,7 +192,6 @@ button {
 
 .ev.free .ev-time {
   color: #aeaeb2;
-  font-size: clamp(1.1rem, 3vmin, 2.4rem);
 }
 
 .ev.free .ev-title {

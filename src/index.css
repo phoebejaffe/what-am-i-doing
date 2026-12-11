@@ -150,7 +150,7 @@ button {
 .ev {
   display: flex;
   align-items: center;
-  gap: 1vmin;
+  gap: 0.5vmin;
   line-height: 1.15;
 }
 
@@ -283,6 +283,12 @@ button {
   width: 1.5px;
   height: 5px;
   background: rgba(255, 255, 255, 0.4);
+}
+
+.tl-mark-tick.minor {
+  width: 1px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .tl-mark-label {

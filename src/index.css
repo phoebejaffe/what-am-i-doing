@@ -127,7 +127,7 @@ button {
 }
 
 .agenda {
-  flex: 3;
+  flex: 4;
   min-width: 0;
   min-height: 0;
   display: flex;
@@ -241,7 +241,7 @@ button {
 .ring {
   position: relative;
   /* bounded by both the column width and the main area's height */
-  width: min(100%, 62dvh);
+  width: min(100%, 48dvh);
 }
 
 .ring svg {
@@ -390,7 +390,7 @@ button {
   }
 
   .ring {
-    width: min(100%, 34dvh);
+    width: min(100%, 28dvh);
   }
 
   .ev-time {
@@ -441,4 +441,16 @@ button {
 
 .modal .primary {
   align-self: flex-end;
+}
+
+.modal-count input[type='number'] {
+  width: 4.5ch;
+  font: inherit;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 0.3em 0.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }

@@ -7,12 +7,33 @@ import { Settings } from './Settings'
 import { TimelineBar } from './TimelineBar'
 
 const MAYBE_KEY = 'waid.showMaybe'
+const PAST_KEY = 'waid.pastCount'
+const FUTURE_KEY = 'waid.futureCount'
 
 function loadShowMaybe(): boolean {
   try {
     return localStorage.getItem(MAYBE_KEY) === '1'
   } catch {
     return false
+  }
+}
+
+function loadCount(key: string, fallback: number): number {
+  try {
+    const raw = localStorage.getItem(key)
+    if (raw === null) return fallback
+    const n = Number(raw)
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback
+  } catch {
+    return fallback
+  }
+}
+
+function save(key: string, v: string) {
+  try {
+    localStorage.setItem(key, v)
+  } catch {
+    /* private mode etc. */
   }
 }
 
@@ -41,15 +62,21 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
   const userScrolledRef = useRef(false)
   const idleTimerRef = useRef<number | undefined>(undefined)
   const [showMaybe, setShowMaybe] = useState(loadShowMaybe)
+  const [pastCount, setPastCount] = useState(() => loadCount(PAST_KEY, 2))
+  const [futureCount, setFutureCount] = useState(() => loadCount(FUTURE_KEY, 4))
   const [settingsOpen, setSettingsOpen] = useState(false)
 
   const toggleMaybe = (v: boolean) => {
     setShowMaybe(v)
-    try {
-      localStorage.setItem(MAYBE_KEY, v ? '1' : '0')
-    } catch {
-      /* private mode etc. */
-    }
+    save(MAYBE_KEY, v ? '1' : '0')
+  }
+  const changePast = (v: number) => {
+    setPastCount(v)
+    save(PAST_KEY, String(v))
+  }
+  const changeFuture = (v: number) => {
+    setFutureCount(v)
+    save(FUTURE_KEY, String(v))
   }
 
   const dayStart = startOfDay(now)
@@ -67,7 +94,12 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
   const next = timed.find((e) => e.start > now)
   const hasLaterToday = timed.some((e) => e.start > now || (e.start <= now && now < e.end))
 
-  const rows: Row[] = timed.map((ev) => ({
+  // Settings cap how many past/upcoming rows render; current is always
+  // shown and `next`/`ring` still see the full day.
+  const shownPast = timed.filter((e) => e.end <= now).slice(-pastCount)
+  const shownUpcoming = timed.filter((e) => e.start > now).slice(0, futureCount)
+  const shown = [...shownPast, ...current, ...shownUpcoming]
+  const rows: Row[] = shown.map((ev) => ({
     kind: 'event',
     ev,
     state: ev.end <= now ? 'past' : ev.start <= now ? 'current' : 'upcoming',
@@ -75,8 +107,7 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
   // Between events, a "Free until" row stands in for the current slot — same
   // role as "Plan starts in" in the Live Activity.
   if (current.length === 0 && next) {
-    const insertAt = rows.filter((r) => r.kind === 'event' && r.state === 'past').length
-    rows.splice(insertAt, 0, { kind: 'free', until: next.start })
+    rows.splice(shownPast.length, 0, { kind: 'free', until: next.start })
   }
 
   // The ring tracks the soonest-ending current event; between events it goes
@@ -255,6 +286,10 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
         <Settings
           showMaybe={showMaybe}
           onToggleMaybe={toggleMaybe}
+          pastCount={pastCount}
+          futureCount={futureCount}
+          onPastCount={changePast}
+          onFutureCount={changeFuture}
           onClose={() => setSettingsOpen(false)}
         />
       )}

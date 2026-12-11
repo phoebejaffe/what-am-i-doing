@@ -21,6 +21,8 @@ export type CalEvent = {
   end: number
   color: string
   allDay: boolean
+  /** The signed-in user's own RSVP, if they're an attendee. */
+  rsvp: 'declined' | 'tentative' | null
 }
 
 type CalendarListResponse = {
@@ -41,6 +43,7 @@ type EventsResponse = {
     summary?: string
     start?: { date?: string; dateTime?: string }
     end?: { date?: string; dateTime?: string }
+    attendees?: { self?: boolean; responseStatus?: string }[]
   }[]
 }
 
@@ -85,6 +88,13 @@ function toCalEvent(
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
     return null
   }
+  const self = item.attendees?.find((a) => a.self)
+  const rsvp =
+    self?.responseStatus === 'declined'
+      ? 'declined'
+      : self?.responseStatus === 'tentative'
+        ? 'tentative'
+        : null
   return {
     key: `${cal.id}:${item.id}`,
     calendarId: cal.id,
@@ -93,6 +103,7 @@ function toCalEvent(
     end,
     color: cal.color,
     allDay,
+    rsvp,
   }
 }
 

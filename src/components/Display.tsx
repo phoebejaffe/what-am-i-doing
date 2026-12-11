@@ -1,9 +1,20 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { CalEvent } from '../lib/calendar'
 import { lightenedFill } from '../lib/colors'
 import { fmtCountdown, fmtRange, fmtTime, startOfDay } from '../lib/time'
 import { ProgressRing } from './ProgressRing'
+import { Settings } from './Settings'
 import { TimelineBar } from './TimelineBar'
+
+const MAYBE_KEY = 'waid.showMaybe'
+
+function loadShowMaybe(): boolean {
+  try {
+    return localStorage.getItem(MAYBE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 type Props = {
   events: CalEvent[]
@@ -26,11 +37,29 @@ type Row =
 export function Display({ events, now, notice, onEditCalendars, onSignOut }: Props) {
   const agendaRef = useRef<HTMLDivElement>(null)
   const innerRef = useRef<HTMLDivElement>(null)
+  const mountedRef = useRef(false)
+  const userScrolledRef = useRef(false)
+  const idleTimerRef = useRef<number | undefined>(undefined)
+  const [showMaybe, setShowMaybe] = useState(loadShowMaybe)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+
+  const toggleMaybe = (v: boolean) => {
+    setShowMaybe(v)
+    try {
+      localStorage.setItem(MAYBE_KEY, v ? '1' : '0')
+    } catch {
+      /* private mode etc. */
+    }
+  }
 
   const dayStart = startOfDay(now)
   const dayEnd = dayStart + 86_400_000
 
-  const today = events.filter((e) => e.end > dayStart && e.start < dayEnd)
+  // Declined events never render; tentative ones need the Maybe setting.
+  const visible = events.filter(
+    (e) => e.rsvp !== 'declined' && (showMaybe || e.rsvp !== 'tentative'),
+  )
+  const today = visible.filter((e) => e.end > dayStart && e.start < dayEnd)
   const timed = today.filter((e) => !e.allDay)
   const allDay = today.filter((e) => e.allDay)
 
@@ -65,19 +94,20 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
       ? { fraction: 0, color: 'rgba(255,255,255,0.28)', label: fmtCountdown(next.start - now) }
       : { fraction: 0, color: 'rgba(255,255,255,0.12)', label: null }
 
-  // Grow the agenda to fill spare space: measure the rows at zoom 1, then
-  // zoom the inner column up to the container's height — but never past the
-  // point where a second row's title would ellipsize, so a single long title
-  // clips instead of shrinking everything. Applied as a DOM style (not React
-  // state) so it survives the 4Hz re-renders without churn.
+  // The agenda scrolls; the current row's center is anchored 40% down the
+  // visible list. Rows render at the largest zoom that keeps at most one
+  // title ellipsized (a single long title clips instead of shrinking
+  // everything) — height no longer caps the zoom, so the list overflows
+  // and scrolls. Applied as DOM styles (not React state) so they survive
+  // the 4Hz re-renders without churn.
+  const anchorKey = ringEvent?.key ?? (next ? 'free' : 'none')
   useLayoutEffect(() => {
     const el = agendaRef.current
     const inner = innerRef.current
     if (!el || !inner) return
-    const update = () => {
+
+    const fitZoom = () => {
       inner.style.zoom = '1'
-      const natural = inner.scrollHeight || 1
-      const zH = el.clientHeight / natural
       const availW = el.clientWidth
       const fits: number[] = []
       for (const row of inner.querySelectorAll<HTMLElement>('.ev')) {
@@ -101,7 +131,7 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
       }
       fits.sort((a, b) => a - b)
       const zW = fits.length ? (fits[1] ?? fits[0]) : Infinity
-      let z = Math.max(0.7, Math.min(4, zH, zW))
+      let z = Math.max(0.7, Math.min(4, zW))
       // Word-boundary wrapping makes the 2-line heuristic optimistic —
       // step down until wrapping rows stop clamping.
       for (let i = 0; i < 8; i++) {
@@ -113,16 +143,68 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
       }
       inner.style.zoom = String(z)
     }
-    update()
-    const ro = new ResizeObserver(update)
+
+    const reanchor = (animate: boolean) => {
+      const row =
+        inner.querySelector<HTMLElement>('.ev.current') ??
+        inner.querySelector<HTMLElement>('.ev.free') ??
+        inner.querySelector<HTMLElement>('.ev.upcoming')
+      if (!row) return
+      const rr = row.getBoundingClientRect()
+      const er = el.getBoundingClientRect()
+      const delta = rr.top + rr.height / 2 - (er.top + er.height * 0.4)
+      const max = Math.max(0, el.scrollHeight - el.clientHeight)
+      el.scrollTo({
+        top: Math.max(0, Math.min(el.scrollTop + delta, max)),
+        behavior: animate ? 'smooth' : 'instant',
+      })
+    }
+
+    const update = (animate: boolean) => {
+      fitZoom()
+      if (!userScrolledRef.current) reanchor(animate)
+    }
+
+    // Load lands instantly; event changes ease in.
+    update(mountedRef.current)
+    mountedRef.current = true
+    // Resize snaps instantly even mid user-scroll.
+    const ro = new ResizeObserver(() => {
+      fitZoom()
+      reanchor(false)
+    })
     ro.observe(el)
-    return () => ro.disconnect()
-  }, [rows.length, allDay.length, timed.length, events])
+
+    // A scroll gesture pauses re-anchoring for a minute, then eases back.
+    const onUserScroll = () => {
+      userScrolledRef.current = true
+      window.clearTimeout(idleTimerRef.current)
+      el.scrollTo({ top: el.scrollTop, behavior: 'instant' })
+      idleTimerRef.current = window.setTimeout(() => {
+        userScrolledRef.current = false
+        reanchor(true)
+      }, 60_000)
+    }
+    el.addEventListener('wheel', onUserScroll, { passive: true })
+    el.addEventListener('touchstart', onUserScroll, { passive: true })
+    el.addEventListener('keydown', onUserScroll)
+
+    return () => {
+      ro.disconnect()
+      window.clearTimeout(idleTimerRef.current)
+      el.removeEventListener('wheel', onUserScroll)
+      el.removeEventListener('touchstart', onUserScroll)
+      el.removeEventListener('keydown', onUserScroll)
+    }
+  }, [rows.length, allDay.length, timed.length, events, anchorKey])
 
   return (
     <div className="display">
       <div className="display-main">
-        <div className="agenda" ref={agendaRef}>
+        <div className="agenda" ref={agendaRef} tabIndex={0}>
+          {/* Scroll room so the anchor row can always reach the 40% line —
+              sized in cqh so the zoomed inner column doesn't scale them. */}
+          <div className="agenda-pad agenda-pad-top" aria-hidden="true" />
           <div className="agenda-inner" ref={innerRef}>
             {allDay.map((ev) => (
               <div className="ev allday" key={ev.key}>
@@ -156,17 +238,26 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
               </div>
             )}
           </div>
+          <div className="agenda-pad agenda-pad-bottom" aria-hidden="true" />
         </div>
         <div className="ring-side">
           <ProgressRing fraction={ring.fraction} color={ring.color} label={ring.label} />
         </div>
       </div>
-      <TimelineBar events={events} now={now} />
+      <TimelineBar events={visible} now={now} />
       <div className="corner">
         {notice && <span className="error">{notice}</span>}
+        <button onClick={() => setSettingsOpen(true)}>settings</button>
         <button onClick={onEditCalendars}>calendars</button>
         <button onClick={onSignOut}>sign out</button>
       </div>
+      {settingsOpen && (
+        <Settings
+          showMaybe={showMaybe}
+          onToggleMaybe={toggleMaybe}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
     </div>
   )
 }

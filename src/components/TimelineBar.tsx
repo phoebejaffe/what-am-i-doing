@@ -73,7 +73,11 @@ export function TimelineBar({ events, now }: { events: CalEvent[]; now: number }
           </div>
         ))}
       </div>
-      <div className="timeline-lanes">
+      <div
+        className="timeline-lanes"
+        /* more concurrent events → taller bar, one ~14px lane each */
+        style={{ height: `calc(${lanes} * clamp(8px, 1.4vh, 16px))` }}
+      >
         {laid.map((l) => (
           <div
             className="tl-event"
@@ -83,7 +87,8 @@ export function TimelineBar({ events, now }: { events: CalEvent[]; now: number }
               left: pct(l.left),
               width: pct(l.width),
               top: `${((l.lane / lanes) * 100).toFixed(3)}%`,
-              height: `${(100 / lanes).toFixed(3)}%`,
+              /* shave 1px so adjacent lanes read as separate rects */
+              height: `calc(${(100 / lanes).toFixed(3)}% - ${l.lane < lanes - 1 ? 1 : 0}px)`,
               background: mutedTrack(l.ev.color),
             }}
           >

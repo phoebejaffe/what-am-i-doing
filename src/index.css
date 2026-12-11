@@ -136,7 +136,28 @@ button {
      they overflow a small window */
   justify-content: safe center;
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: none;
+  /* size container so .agenda-pad can use cqh units */
+  container-type: size;
+}
+
+.agenda:focus {
+  outline: none;
+}
+
+/* Scroll room around the rows: enough that the anchor row can always sit
+   at the 40% line and the last row isn't glued to the bottom edge. */
+.agenda-pad {
+  flex-shrink: 0;
+}
+
+.agenda-pad-top {
+  height: 40cqh;
+}
+
+.agenda-pad-bottom {
+  height: 60cqh;
 }
 
 /* Rows live inside an inner column that gets zoomed up to fill spare
@@ -301,6 +322,7 @@ button {
 
 .timeline-lanes {
   position: relative;
+  /* fallback — inline style scales height with lane count */
   height: clamp(10px, 1.6vh, 18px);
   /* empty stretches between events read as a dark-grey gap */
   background: rgba(255, 255, 255, 0.09);
@@ -386,4 +408,37 @@ button {
     padding-top: 2vmin;
     padding-bottom: 1vmin;
   }
+}
+
+/* ---------- settings modal ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.modal {
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 3vmin 4vmin;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5vmin;
+  min-width: min(90vw, 46vmin);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 3vmin, 2rem);
+  font-weight: 700;
+}
+
+.modal .primary {
+  align-self: flex-end;
 }

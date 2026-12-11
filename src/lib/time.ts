@@ -7,6 +7,12 @@ export function fmtTime(ms: number): string {
   return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}${h < 12 ? 'a' : 'p'}`
 }
 
+/** "11a" — bare hour + meridiem for the timeline's boundary labels. */
+export function fmtHour(ms: number): string {
+  const h = new Date(ms).getHours()
+  return `${h % 12 || 12}${h < 12 ? 'a' : 'p'}`
+}
+
 /** "9:00 – 10:00 AM" range label for an agenda row. */
 export function fmtRange(start: number, end: number): string {
   return `${fmtTime(start)} – ${fmtTime(end)}`

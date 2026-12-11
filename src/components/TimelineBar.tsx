@@ -1,5 +1,6 @@
 import type { CalEvent } from '../lib/calendar'
 import { lightenedFill, mutedTrack } from '../lib/colors'
+import { fmtHour } from '../lib/time'
 
 /** Linear window rendered by the bottom bar: now−1h … now+3h. */
 const PAST_MS = 3_600_000
@@ -63,10 +64,15 @@ export function TimelineBar({ events, now }: { events: CalEvent[]; now: number }
 
   return (
     <div className="timeline" role="img" aria-label="Events from an hour ago to three hours from now">
-      <div className="timeline-lanes">
+      <div className="tl-marks" aria-hidden="true">
         {ticks.map((t) => (
-          <div className="tl-tick" key={t} style={{ left: pct(t) }} />
+          <div className="tl-mark" key={t} style={{ left: pct(t) }}>
+            <span className="tl-mark-tick" />
+            <span className="tl-mark-label">{fmtHour(w0 + t * span)}</span>
+          </div>
         ))}
+      </div>
+      <div className="timeline-lanes">
         {laid.map((l) => (
           <div
             className="tl-event"

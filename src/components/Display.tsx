@@ -146,17 +146,12 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
         const title = row.querySelector<HTMLElement>('.ev-title')
         if (!title) continue
         const gap = parseFloat(getComputedStyle(row).columnGap) || 0
-        const wraps =
-          row.classList.contains('current') || row.classList.contains('free')
         // scrollWidth of a wrapping element is its box width, not the text's
-        // natural width — measure with nowrap forced. Wrapping rows get a
+        // natural width — measure with nowrap forced. Every title gets a
         // 2-line budget.
-        let titleW = title.scrollWidth
-        if (wraps) {
-          title.style.whiteSpace = 'nowrap'
-          titleW = title.scrollWidth / 2
-          title.style.whiteSpace = ''
-        }
+        title.style.whiteSpace = 'nowrap'
+        const titleW = title.scrollWidth / 2
+        title.style.whiteSpace = ''
         const need = (time?.offsetWidth ?? 0) + gap + titleW
         if (need > 0) fits.push(availW / need)
       }

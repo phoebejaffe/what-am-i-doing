@@ -177,10 +177,10 @@ button {
 
 .ev-time {
   flex-shrink: 0;
-  min-width: 14ch;
+  min-width: 12ch;
   font-variant-numeric: tabular-nums;
   color: #636366;
-  font-size: clamp(0.8rem, 1.7vmin, 1.35rem);
+  font-size: clamp(0.75rem, 1.5vmin, 1.15rem);
   white-space: nowrap;
 }
 
@@ -188,8 +188,11 @@ button {
   color: #8e8e93;
   font-size: clamp(1.1rem, 2.8vmin, 2.2rem);
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .ev.past .ev-title {
@@ -203,12 +206,7 @@ button {
 .ev.current .ev-title {
   color: #fff;
   font-weight: 700;
-  font-size: clamp(2.4rem, 8vmin, 9rem);
-  /* the headline event wraps to two lines rather than clipping */
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  font-size: clamp(2.1rem, 6.8vmin, 7.5rem);
 }
 
 .ev.free .ev-time {
@@ -219,15 +217,9 @@ button {
   color: #fff;
   font-weight: 700;
   font-size: clamp(1.8rem, 5.5vmin, 5.5rem);
-  /* same two-line cap as the current event */
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
 }
 
 .ev.allday .ev-time {
-  min-width: 14ch;
   font-style: italic;
 }
 
@@ -398,7 +390,7 @@ button {
   }
 
   .ev-time {
-    min-width: 12ch;
+    min-width: 10ch;
   }
 }
 

@@ -171,7 +171,7 @@ button {
 .ev {
   display: flex;
   align-items: center;
-  gap: 0.5vmin;
+  gap: 1.2vmin;
   line-height: 1.15;
 }
 
@@ -182,6 +182,10 @@ button {
   color: #636366;
   font-size: clamp(0.75rem, 1.5vmin, 1.15rem);
   white-space: nowrap;
+}
+
+.agenda-inner.start-only .ev-time {
+  min-width: 6ch;
 }
 
 .ev-title {

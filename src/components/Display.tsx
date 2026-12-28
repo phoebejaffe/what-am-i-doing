@@ -7,6 +7,7 @@ import { Settings } from './Settings'
 import { TimelineBar } from './TimelineBar'
 
 const MAYBE_KEY = 'waid.showMaybe'
+const END_TIME_KEY = 'waid.showEndTimes'
 const PAST_KEY = 'waid.pastCount'
 const FUTURE_KEY = 'waid.futureCount'
 
@@ -15,6 +16,14 @@ function loadShowMaybe(): boolean {
     return localStorage.getItem(MAYBE_KEY) === '1'
   } catch {
     return false
+  }
+}
+
+function loadShowEndTimes(): boolean {
+  try {
+    return localStorage.getItem(END_TIME_KEY) !== '0'
+  } catch {
+    return true
   }
 }
 
@@ -35,6 +44,10 @@ function save(key: string, v: string) {
   } catch {
     /* private mode etc. */
   }
+}
+
+function fmtRowTime(start: number, end: number, showEndTime: boolean): string {
+  return showEndTime ? fmtRange(start, end) : fmtTime(start)
 }
 
 type Props = {
@@ -62,6 +75,7 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
   const userScrolledRef = useRef(false)
   const idleTimerRef = useRef<number | undefined>(undefined)
   const [showMaybe, setShowMaybe] = useState(loadShowMaybe)
+  const [showEndTimes, setShowEndTimes] = useState(loadShowEndTimes)
   const [pastCount, setPastCount] = useState(() => loadCount(PAST_KEY, 2))
   const [futureCount, setFutureCount] = useState(() => loadCount(FUTURE_KEY, 4))
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -69,6 +83,10 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
   const toggleMaybe = (v: boolean) => {
     setShowMaybe(v)
     save(MAYBE_KEY, v ? '1' : '0')
+  }
+  const toggleEndTimes = (v: boolean) => {
+    setShowEndTimes(v)
+    save(END_TIME_KEY, v ? '1' : '0')
   }
   const changePast = (v: number) => {
     setPastCount(v)
@@ -222,7 +240,7 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
       el.removeEventListener('touchstart', onUserScroll)
       el.removeEventListener('keydown', onUserScroll)
     }
-  }, [rows.length, allDay.length, timed.length, events, anchorKey])
+  }, [rows.length, allDay.length, timed.length, events, anchorKey, showEndTimes])
 
   return (
     <div className="display">
@@ -231,7 +249,10 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
           {/* Scroll room so the anchor row can always reach the 40% line —
               sized in cqh so the zoomed inner column doesn't scale them. */}
           <div className="agenda-pad agenda-pad-top" aria-hidden="true" />
-          <div className="agenda-inner" ref={innerRef}>
+          <div
+            className={showEndTimes ? 'agenda-inner' : 'agenda-inner start-only'}
+            ref={innerRef}
+          >
             {allDay.map((ev) => (
               <div className="ev allday" key={ev.key}>
                 <span className="ev-time">all day</span>
@@ -241,14 +262,14 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
             {rows.map((row) =>
               row.kind === 'free' ? (
                 <div className="ev free" key="free">
-                  <span className="ev-time">
-                    {fmtTime(now)} – {fmtTime(row.until)}
-                  </span>
+                  <span className="ev-time">{fmtRowTime(now, row.until, showEndTimes)}</span>
                   <span className="ev-title">Free until {fmtTime(row.until)}</span>
                 </div>
               ) : (
                 <div className={`ev ${row.state}`} key={row.ev.key}>
-                  <span className="ev-time">{fmtRange(row.ev.start, row.ev.end)}</span>
+                  <span className="ev-time">
+                    {fmtRowTime(row.ev.start, row.ev.end, showEndTimes)}
+                  </span>
                   <span className="ev-title">{row.ev.title}</span>
                 </div>
               ),
@@ -281,6 +302,8 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
         <Settings
           showMaybe={showMaybe}
           onToggleMaybe={toggleMaybe}
+          showEndTimes={showEndTimes}
+          onToggleEndTimes={toggleEndTimes}
           pastCount={pastCount}
           futureCount={futureCount}
           onPastCount={changePast}

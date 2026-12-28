@@ -7,8 +7,9 @@ after the Time Block iOS Live Activity (`time-block/ios/App/TimeBlockWidget/Time
 
 ## Layout
 
-- **Left:** the day's agenda. Each row shows `start – end` and the title.
-  The current event is large and white; past/upcoming events are gray.
+- **Left:** the day's agenda. Each row shows `start – end` and the title,
+  or just the start time when end times are off in settings. The current
+  event is large and white; past/upcoming events are gray.
   Between events a "Free until …" row fills the current slot; all-day
   events pin to the top.
 - **Right:** a circular progress ring that fills clockwise through the

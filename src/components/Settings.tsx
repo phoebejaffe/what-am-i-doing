@@ -3,6 +3,8 @@ import { useEffect } from 'react'
 type Props = {
   showMaybe: boolean
   onToggleMaybe: (v: boolean) => void
+  showEndTimes: boolean
+  onToggleEndTimes: (v: boolean) => void
   pastCount: number
   futureCount: number
   onPastCount: (v: number) => void
@@ -13,6 +15,8 @@ type Props = {
 export function Settings({
   showMaybe,
   onToggleMaybe,
+  showEndTimes,
+  onToggleEndTimes,
   pastCount,
   futureCount,
   onPastCount,
@@ -43,6 +47,14 @@ export function Settings({
             onChange={(e) => onToggleMaybe(e.target.checked)}
           />
           <span className="cal-name">Include events with &ldquo;Maybe&rdquo; RSVP</span>
+        </label>
+        <label className="cal-row">
+          <input
+            type="checkbox"
+            checked={showEndTimes}
+            onChange={(e) => onToggleEndTimes(e.target.checked)}
+          />
+          <span className="cal-name">Show end times</span>
         </label>
         <label className="cal-row modal-count">
           <input

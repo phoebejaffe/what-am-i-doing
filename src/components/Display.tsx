@@ -10,6 +10,7 @@ const MAYBE_KEY = 'waid.showMaybe'
 const END_TIME_KEY = 'waid.showEndTimes'
 const PAST_KEY = 'waid.pastCount'
 const FUTURE_KEY = 'waid.futureCount'
+const AGENDA_FIT_WIDTH = 0.85
 
 function loadShowMaybe(): boolean {
   try {
@@ -21,9 +22,9 @@ function loadShowMaybe(): boolean {
 
 function loadShowEndTimes(): boolean {
   try {
-    return localStorage.getItem(END_TIME_KEY) !== '0'
+    return localStorage.getItem(END_TIME_KEY) === '1'
   } catch {
-    return true
+    return false
   }
 }
 
@@ -157,7 +158,7 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
 
     const fitZoom = () => {
       inner.style.zoom = '1'
-      const availW = el.clientWidth
+      const availW = el.clientWidth * AGENDA_FIT_WIDTH
       const fits: number[] = []
       for (const row of inner.querySelectorAll<HTMLElement>('.ev')) {
         const time = row.querySelector<HTMLElement>('.ev-time')
@@ -175,7 +176,7 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
       }
       fits.sort((a, b) => a - b)
       const zW = fits.length ? (fits[1] ?? fits[0]) : Infinity
-      let z = Math.max(0.7, Math.min(4, zW))
+      let z = Math.max(0.7, Math.min(2.2, zW))
       // Word-boundary wrapping makes the 2-line heuristic optimistic —
       // step down until wrapping rows stop clamping.
       for (let i = 0; i < 8; i++) {

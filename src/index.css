@@ -53,7 +53,7 @@ button {
 
 .app-title {
   margin: 0;
-  font-size: clamp(2rem, 5vmin, 4rem);
+  font-size: clamp(2rem, 3dvw, 4rem);
   font-weight: 700;
 }
 
@@ -61,7 +61,7 @@ button {
   background: #fff;
   color: #0b0b0d;
   font-weight: 600;
-  font-size: clamp(1rem, 2.4vmin, 1.6rem);
+  font-size: clamp(1rem, 1.4dvw, 1.6rem);
   padding: 0.7em 2em;
   border-radius: 999px;
 }
@@ -83,7 +83,7 @@ button {
   display: flex;
   align-items: center;
   gap: 1.5vmin;
-  font-size: clamp(1.1rem, 2.8vmin, 2rem);
+  font-size: clamp(1.1rem, 1.6dvw, 2rem);
   cursor: pointer;
   padding: 0.4vmin 1vmin;
   border-radius: 8px;
@@ -184,7 +184,7 @@ button {
   min-width: 12ch;
   font-variant-numeric: tabular-nums;
   color: #636366;
-  font-size: clamp(0.75rem, 1.5vmin, 1.15rem);
+  font-size: clamp(0.75rem, 0.9dvw, 1.15rem);
   white-space: nowrap;
 }
 
@@ -202,7 +202,7 @@ button {
 
 .ev-title {
   color: #8e8e93;
-  font-size: clamp(1.1rem, 2.8vmin, 2.2rem);
+  font-size: clamp(1.1rem, 1.6dvw, 2.2rem);
   overflow: hidden;
   overflow-wrap: break-word;
   white-space: normal;
@@ -222,7 +222,7 @@ button {
 .ev.current .ev-title {
   color: #fff;
   font-weight: 700;
-  font-size: clamp(2.1rem, 6.8vmin, 7.5rem);
+  font-size: clamp(2.1rem, 3.8dvw, 7.5rem);
 }
 
 .ev.free .ev-time {
@@ -232,7 +232,7 @@ button {
 .ev.free .ev-title {
   color: #fff;
   font-weight: 700;
-  font-size: clamp(1.8rem, 5.5vmin, 5.5rem);
+  font-size: clamp(1.8rem, 3.2dvw, 5.5rem);
 }
 
 .ev.allday .ev-time {
@@ -252,12 +252,11 @@ button {
 
 .ring {
   position: relative;
-  /* The ring plus the main area's padding may use at most 40% of the
-     viewport vertically; horizontally, include the gap and outer padding
-     in the same 40% budget. */
+  /* Width-driven so the ring tracks the available horizontal layout;
+     the height calculation keeps it from crowding out short windows. */
   width: min(
-    calc(40dvh - var(--pad-top) - var(--pad-bottom)),
-    calc(40dvw - var(--pad-x) - var(--main-gap))
+    25dvw,
+    calc(50dvh - var(--pad-top) - var(--pad-bottom))
   );
 }
 
@@ -287,7 +286,7 @@ button {
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: clamp(1.6rem, 8vmin, 7rem);
+  font-size: clamp(1.6rem, 4dvw, 7rem);
   font-variant-numeric: tabular-nums;
 }
 
@@ -379,7 +378,7 @@ button {
   gap: 1.5vmin;
   opacity: 0.18;
   transition: opacity 0.15s;
-  font-size: clamp(0.75rem, 1.8vmin, 1.1rem);
+  font-size: clamp(0.75rem, 1dvw, 1.1rem);
 }
 
 .corner:hover {
@@ -401,13 +400,14 @@ button {
   }
 
   .ring-side {
+    order: -1;
     flex: 0 0 auto;
     width: 100%;
   }
 
   .ring {
     width: min(
-      100%,
+      30dvw,
       28dvh,
       calc(40dvw - var(--pad-x) - var(--pad-x))
     );
@@ -455,7 +455,7 @@ button {
 
 .modal-title {
   margin: 0;
-  font-size: clamp(1.2rem, 3vmin, 2rem);
+  font-size: clamp(1.2rem, 1.7dvw, 2rem);
   font-weight: 700;
 }
 

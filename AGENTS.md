@@ -22,13 +22,16 @@ verification (`src/lib/demo.ts`).
 `src/components/Display.tsx` mirrors `LockScreenView` in
 `time-block/ios/App/TimeBlockWidget/TimeBlockLiveActivity.swift`:
 
-- agenda rows left (current event large + white, past/upcoming gray,
-  "Free until …" between events, all-day events on top). With end times
-  hidden, timed event rows show their compact duration below the start time,
-- `ProgressRing` right: SVG clock-fill of the current event's elapsed
+- agenda rows left on wide windows and below the ring on narrow/portrait
+  windows (current event large + white, past/upcoming gray, "Free until …"
+  between events, all-day events on top). End times are hidden by default;
+  in that mode, timed event rows show their compact duration below the
+  start time,
+- `ProgressRing` right on wide windows and above the agenda on
+  narrow/portrait windows: SVG clock-fill of the current event's elapsed
   fraction, countdown inside; dim empty ring + countdown-to-next between
-  events. Its diameter plus surrounding layout padding is capped at 40% of
-  the viewport,
+  events. Its diameter is primarily viewport-width-driven, with a height
+  guard for short windows,
 - `TimelineBar` bottom sliver: **linear time** over now−1h…+3h (unlike the
   Live Activity's compressed segment widths), lanes for overlaps, muted
   track + lightened fill per event.
@@ -66,6 +69,7 @@ that linking failed rather than treating it as a blocker.
 
 - Follow `~/Sites/AGENTS.md` (shared rules). `.env` is gitignored — never
   commit real client IDs beyond the example placeholder.
-- Fonts/layout scale with `vmin`/`dvh`; portrait stacks agenda over ring
-  via the `max-aspect-ratio: 4/5` media query. Test narrow + short
-  windows when changing layout.
+- Font and ring sizes scale primarily with viewport width; spacing still
+  uses `vmin`/`dvh`. Portrait stacks ring over agenda via the
+  `max-aspect-ratio: 4/5` media query. Test narrow + short windows when
+  changing layout.

@@ -46,21 +46,26 @@ https://console.cloud.google.com/apis/credentials (edit the OAuth client):
 - `http://localhost:3470`
 - `http://127.0.0.1:3470`
 
-Auth is the GIS token-client (implicit) flow — **no backend**. Tokens live
-~1h and are silently re-requested before expiry while the Google session
-is alive. A 401/403 from the Calendar API drops back to the sign-in
-screen.
+Auth uses the GIS authorization-code flow. The browser receives a one-time
+code and sends it to Time Block's existing Cloud Run auth function, which
+exchanges it for access + refresh tokens, mints later access tokens, and
+revokes the session on sign-out. The OAuth client secret stays on that
+backend. Sessions persist in `localStorage` as `waid.google-session`, so
+visiting or reloading the app can silently refresh instead of signing in
+again. The stored refresh token is a deliberate tradeoff for this personal
+app; the requested scopes are read-only.
 
 ## Data flow
 
 - `calendarList.list` → calendar picker (selection persists in
-  `localStorage` as `waid.calendars`; the signed-in flag is
-  `waid.signed-in`).
+  `localStorage` as `waid.calendars`; the auth session is
+  `waid.google-session`).
 - `events.list` per selected calendar over [today 00:00, +48h),
   `singleEvents=true` to expand recurring events.
 - **Freshness:** repolled every 10s plus on window focus / visibility
   return. True push (`events.watch`) needs a public HTTPS webhook — a
-  server this app doesn't have — so fast polling is the compromise.
+  webhook-capable server this app doesn't have — so fast polling is the
+  compromise.
 - Signing out keeps the saved calendar selection.
 
 ## Deploy (GitHub Pages)

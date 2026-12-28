@@ -3,7 +3,8 @@
 Full-screen "what am I doing right now" Google Calendar display, styled
 after the Time Block iOS Live Activity. Vite + React 19 + TypeScript
 (strict), no router, no state library, one stylesheet (`src/index.css`),
-no backend.
+no app-owned backend; auth reuses Time Block's existing token-exchange
+function.
 
 ## Commands
 
@@ -36,14 +37,28 @@ Keep the Live Activity parity in mind when changing visuals — color math
 
 ## Auth + API
 
-- GIS token client (implicit flow) in `src/lib/google.ts`; scopes and the
-  web client ID are shared with Time Block. Token kept in memory only;
-  silent re-request ~5 min before expiry (`useGoogleSession`).
+- GIS authorization-code client in `src/lib/google.ts`; scopes and the web
+  client ID are shared with Time Block. The browser sends the one-time code
+  to Time Block's existing Cloud Run auth function, which exchanges,
+  refreshes, and revokes tokens while keeping the OAuth client secret off
+  the client. The refresh token persists in `localStorage` as part of
+  `waid.google-session`; that is a deliberate tradeoff for this personal,
+  read-only-scopes app. `useGoogleSession` restores and refreshes it without
+  user interaction.
 - Plain-`fetch` Calendar REST client in `src/lib/calendar.ts` (no gapi).
 - `useEvents` repolls every 10s — deliberately instead of `events.watch`
-  push, which would need a public webhook (server). Don't add gapi or a
+  push, which would need a public webhook (server). Don't add gapi or a new
   backend without asking.
 - `localStorage` keys are prefixed `waid.`.
+
+## Linear
+
+Tickets live in the Linear team **What am I doing** (key `WAID`). To file
+one, use the `linear-auth-bootstrap` MCP server: `ListTeams` with a query
+such as `what am i doing` if the team ID/key needs confirming, then
+`CreateIssue` with `team: { key: "WAID" }`. Link the created issue in T3
+Code when possible; if T3 issue linking only supports GitHub issues, report
+that linking failed rather than treating it as a blocker.
 
 ## Conventions
 

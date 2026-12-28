@@ -72,3 +72,27 @@ path and injects `VITE_GOOGLE_CLIENT_ID` (public, not a secret), so no
 `.env` or secrets are needed in CI. For sign-in to work on the deployed
 site, `https://phoebejaffe.github.io` must be added under Authorized
 JavaScript origins on the OAuth client — same console step as localhost.
+
+## Future improvements
+
+### Custom domain
+
+Both of these were verified available (as of Dec 2026) but not yet
+purchased:
+
+- **wtfamidoing.app** — ~$11 first year at Namecheap, renews ~$18/yr
+- **wtfamido.ing** — ~$13/yr flat at Namecheap (the `.ing` completes the
+  name: "wtf am I doing")
+
+Setup once one is bought:
+
+1. Change `VITE_BASE` in `.github/workflows/deploy.yml` from
+   `/what-am-i-doing/` to `/` — custom domains serve from the root.
+2. Add a `CNAME` file with the domain so it persists across deploys.
+3. DNS at the registrar: `A` records for the apex to GitHub's IPs
+   (`185.199.108.153`, `.109.153`, `.110.153`, `.111.153`), optional
+   `CNAME` for `www` → `phoebejaffe.github.io`.
+4. Repo → Settings → Pages: enter the custom domain, wait for the DNS
+   check, enable "Enforce HTTPS".
+5. Add `https://<domain>` to Authorized JavaScript origins on the Google
+   OAuth client — without this, sign-in breaks on the custom domain.

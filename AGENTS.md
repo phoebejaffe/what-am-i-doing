@@ -23,10 +23,12 @@ verification (`src/lib/demo.ts`).
 `time-block/ios/App/TimeBlockWidget/TimeBlockLiveActivity.swift`:
 
 - agenda rows left (current event large + white, past/upcoming gray,
-  "Free until …" between events, all-day events on top),
+  "Free until …" between events, all-day events on top). With end times
+  hidden, timed event rows show their compact duration below the start time,
 - `ProgressRing` right: SVG clock-fill of the current event's elapsed
   fraction, countdown inside; dim empty ring + countdown-to-next between
-  events,
+  events. Its diameter plus surrounding layout padding is capped at 40% of
+  the viewport,
 - `TimelineBar` bottom sliver: **linear time** over now−1h…+3h (unlike the
   Live Activity's compressed segment widths), lanes for overlaps, muted
   track + lightened fill per event.

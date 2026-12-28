@@ -8,13 +8,15 @@ after the Time Block iOS Live Activity (`time-block/ios/App/TimeBlockWidget/Time
 ## Layout
 
 - **Left:** the day's agenda. Each row shows `start – end` and the title,
-  or just the start time when end times are off in settings. The current
-  event is large and white; past/upcoming events are gray.
+  or the start time with a compact duration underneath (`30m`, `1h 30m`)
+  when end times are off in settings. The current event is large and white;
+  past/upcoming events are gray.
   Between events a "Free until …" row fills the current slot; all-day
   events pin to the top.
 - **Right:** a circular progress ring that fills clockwise through the
   current event (soonest-ending if several overlap), with the remaining
-  time counting down inside it. Between events it dims and counts down to
+  time counting down inside it. The ring and its surrounding layout padding
+  are capped at 40% of the screen. Between events it dims and counts down to
   the next start.
 - **Bottom sliver:** a linear-time bar of the window **now −1h … +3h**.
   Every event is a rect positioned by absolute time, colored by its

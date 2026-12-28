@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { CalEvent } from '../lib/calendar'
 import { lightenedFill } from '../lib/colors'
-import { fmtCountdown, fmtRange, fmtTime, startOfDay } from '../lib/time'
+import { fmtCountdown, fmtDuration, fmtRange, fmtTime, startOfDay } from '../lib/time'
 import { ProgressRing } from './ProgressRing'
 import { Settings } from './Settings'
 import { TimelineBar } from './TimelineBar'
@@ -268,7 +268,12 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
               ) : (
                 <div className={`ev ${row.state}`} key={row.ev.key}>
                   <span className="ev-time">
-                    {fmtRowTime(row.ev.start, row.ev.end, showEndTimes)}
+                    <span>{fmtRowTime(row.ev.start, row.ev.end, showEndTimes)}</span>
+                    {!showEndTimes && (
+                      <span className="ev-duration">
+                        {fmtDuration(row.ev.start, row.ev.end)}
+                      </span>
+                    )}
                   </span>
                   <span className="ev-title">{row.ev.title}</span>
                 </div>

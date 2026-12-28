@@ -18,6 +18,16 @@ export function fmtRange(start: number, end: number): string {
   return `${fmtTime(start)} – ${fmtTime(end)}`
 }
 
+/** Compact event duration: "5m", "30m", "1h", or "1h 30m". */
+export function fmtDuration(start: number, end: number): string {
+  const total = Math.max(0, Math.round((end - start) / 60_000))
+  const h = Math.floor(total / 60)
+  const m = total % 60
+  if (h && m) return `${h}h ${m}m`
+  if (h) return `${h}h`
+  return `${m}m`
+}
+
 /**
  * Remaining-time countdown like Live Activity's `Text(timerInterval:)`:
  * "7:42" under an hour, "1:07:42" above it, clamped at 0:00.

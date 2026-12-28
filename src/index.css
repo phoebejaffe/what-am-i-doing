@@ -116,14 +116,18 @@ button {
 }
 
 .display-main {
+  --pad-x: 5vmin;
+  --pad-top: 4vmin;
+  --pad-bottom: 2vmin;
+  --main-gap: 4vmin;
   flex: 1;
   min-height: 0;
   display: flex;
   /* stretch (not center) so .agenda gets the full height — its own
      justify-content centers the rows inside it */
   align-items: stretch;
-  gap: 4vmin;
-  padding: 4vmin 5vmin 2vmin;
+  gap: var(--main-gap);
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
 }
 
 .agenda {
@@ -186,6 +190,14 @@ button {
 
 .agenda-inner.start-only .ev-time {
   min-width: 6ch;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.ev-duration {
+  font-size: 0.82em;
+  color: #636366;
 }
 
 .ev-title {
@@ -240,8 +252,13 @@ button {
 
 .ring {
   position: relative;
-  /* bounded by the main area's height; the column hugs this width */
-  width: 48dvh;
+  /* The ring plus the main area's padding may use at most 40% of the
+     viewport vertically; horizontally, include the gap and outer padding
+     in the same 40% budget. */
+  width: min(
+    calc(40dvh - var(--pad-top) - var(--pad-bottom)),
+    calc(40dvw - var(--pad-x) - var(--main-gap))
+  );
 }
 
 .ring svg {
@@ -373,10 +390,9 @@ button {
 
 @media (max-aspect-ratio: 4/5) {
   .display-main {
+    --pad-top: 7vmin;
+    --main-gap: 2vmin;
     flex-direction: column;
-    gap: 2vmin;
-    /* extra top room so the corner controls don't overlap the agenda */
-    padding-top: 7vmin;
   }
 
   .agenda {
@@ -390,7 +406,11 @@ button {
   }
 
   .ring {
-    width: min(100%, 28dvh);
+    width: min(
+      100%,
+      28dvh,
+      calc(40dvw - var(--pad-x) - var(--pad-x))
+    );
   }
 
   .ev-time {
@@ -405,8 +425,8 @@ button {
   }
 
   .display-main {
-    padding-top: 2vmin;
-    padding-bottom: 1vmin;
+    --pad-top: 2vmin;
+    --pad-bottom: 1vmin;
   }
 }
 

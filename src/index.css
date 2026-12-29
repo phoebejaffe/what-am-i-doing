@@ -292,6 +292,10 @@ button {
   stroke: rgba(255, 255, 255, 0.13);
 }
 
+.ring-track.colored {
+  opacity: 0.55;
+}
+
 .ring-fill {
   fill: none;
   stroke-linecap: round;
@@ -318,15 +322,15 @@ button {
 }
 
 .ring-labels.count-2 {
-  font-size: clamp(1.2rem, calc(var(--ring-width) * 0.12), 5.2rem);
+  font-size: clamp(1.2rem, calc(var(--ring-width) * 0.13), 5.2rem);
 }
 
 .ring-labels.count-3 {
-  font-size: clamp(1rem, calc(var(--ring-width) * 0.09), 4rem);
+  font-size: clamp(1rem, calc(var(--ring-width) * 0.11), 4rem);
 }
 
 .ring-labels.count-4 {
-  font-size: clamp(0.85rem, calc(var(--ring-width) * 0.062), 3rem);
+  font-size: clamp(0.85rem, calc(var(--ring-width) * 0.085), 3rem);
 }
 
 /* ---------- bottom timeline ---------- */

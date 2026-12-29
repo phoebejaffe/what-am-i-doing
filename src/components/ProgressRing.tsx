@@ -24,7 +24,8 @@ type Props = {
 
 const OUTER_RADIUS = 44
 const INNER_RADIUS = 18
-const MAX_RING_STEP = 8
+const TWO_RING_STEP = 8
+const MULTI_RING_STEP = 6
 
 /**
  * Clock-style fill of the current events' elapsed time — the web analogue of
@@ -37,7 +38,10 @@ export function ProgressRing({ rings, labels }: Props) {
   const step =
     count <= 1
       ? 0
-      : Math.min(MAX_RING_STEP, (OUTER_RADIUS - INNER_RADIUS) / (count - 1))
+      : Math.min(
+          count >= 3 ? MULTI_RING_STEP : TWO_RING_STEP,
+          (OUTER_RADIUS - INNER_RADIUS) / (count - 1),
+        )
   const strokeWidth =
     count <= 1 ? 7 : Math.max(2, Math.min(count >= 3 ? 4 : 6, step * 0.75))
   const labelClass =
@@ -54,7 +58,7 @@ export function ProgressRing({ rings, labels }: Props) {
           return (
             <g key={ring.key ?? index}>
               <circle
-                className="ring-track"
+                className={ring.track ? 'ring-track colored' : 'ring-track'}
                 cx="50"
                 cy="50"
                 r={r}

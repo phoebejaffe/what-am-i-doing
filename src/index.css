@@ -182,16 +182,36 @@ button {
 .ev-time {
   flex-shrink: 0;
   min-width: 12ch;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
   font-variant-numeric: tabular-nums;
   color: #636366;
   font-size: clamp(0.75rem, 0.9dvw, 1.15rem);
   white-space: nowrap;
 }
 
-.agenda-inner.start-only .ev-time {
-  min-width: 6ch;
+.ev-dot {
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.ev-dot.empty {
+  visibility: hidden;
+}
+
+.ev-time-lines {
   display: flex;
   flex-direction: column;
+}
+
+.agenda-inner.start-only .ev-time {
+  min-width: 7ch;
+}
+
+.agenda-inner.start-only .ev-time-lines {
   line-height: 1.05;
 }
 
@@ -269,12 +289,10 @@ button {
 .ring-track {
   fill: none;
   stroke: rgba(255, 255, 255, 0.13);
-  stroke-width: 7;
 }
 
 .ring-fill {
   fill: none;
-  stroke-width: 7;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.25s linear;
 }

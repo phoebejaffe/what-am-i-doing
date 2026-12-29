@@ -15,7 +15,8 @@ npm run lint    # oxlint
 ```
 
 `?demo` renders fake calendars/events without OAuth — use it for visual
-verification (`src/lib/demo.ts`).
+verification (`src/lib/demo.ts`). Add `&overlap` for concurrent current
+events.
 
 ## Layout contract
 
@@ -26,19 +27,22 @@ verification (`src/lib/demo.ts`).
   windows (current event large + white, past/upcoming gray, "Free until …"
   between events, all-day events on top). End times are hidden by default;
   in that mode, timed event rows show their compact duration below the
-  start time,
+  start time. Every event row has a palette dot left of its time,
 - `ProgressRing` right on wide windows and above the agenda on
-  narrow/portrait windows: SVG clock-fill of the current event's elapsed
-  fraction, countdown inside; dim empty ring + countdown-to-next between
-  events. Its diameter is primarily viewport-width-driven, with a height
-  guard for short windows,
+  narrow/portrait windows: concentric SVG clock-fills for concurrent
+  current events, outermost in agenda order, countdown inside; dim empty
+  ring + countdown-to-next between events. Its diameter is primarily
+  viewport-width-driven, with a height guard for short windows,
 - `TimelineBar` bottom sliver: **linear time** over now−1h…+3h (unlike the
   Live Activity's compressed segment widths), lanes for overlaps, muted
-  track + lightened fill per event.
+  track + palette fill per event.
 
-Keep the Live Activity parity in mind when changing visuals — color math
-(`src/lib/colors.ts`) is a direct port of `lightenedFillColor` /
-`mutedTrackColor` for the dark scheme.
+Event colors do not come from Google Calendar. `src/lib/colors.ts` reuses
+Time Block's eight block colors and cycles them through visible events in
+the order `0,2,4,6,1,3,5,7`; the same assigned color drives each event's
+agenda dot, ring, and timeline fill so overlapping events can be matched at
+a glance. `mutedTrack` remains a direct port of the dark-scheme Live
+Activity color math.
 
 ## Auth + API
 

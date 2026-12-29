@@ -1,3 +1,20 @@
+// The eight block colors used by Time Block's color picker. They are already
+// spaced around the hue wheel and bright enough for the dark display.
+export const EVENT_COLOR_PRESETS = [
+  '#ed756e', // red
+  '#e18528', // orange
+  '#e4ba00', // amber
+  '#4cb86a', // green
+  '#00b4bb', // teal
+  '#659dfb', // blue
+  '#ad87ed', // violet
+  '#d179ca', // magenta
+] as const
+
+// Even slots first, then odd slots, so adjacent events use widely
+// separated hues.
+export const EVENT_COLOR_ORDER = [0, 2, 4, 6, 1, 3, 5, 7] as const
+
 // Color helpers ported from the iOS Live Activity (TimeBlockLiveActivity.swift).
 // The app is always dark, so only the dark-scheme variants are needed.
 
@@ -16,32 +33,6 @@ function toHex(r: number, g: number, b: number): string {
       .toString(16)
       .padStart(2, '0')
   return `#${c(r)}${c(g)}${c(b)}`
-}
-
-function linear(c: number): number {
-  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-}
-
-/**
- * Lighten a color toward white until its luminance clears 0.5 (or the mix
- * floor) — a thick flat fill of a dark calendar color reads much duller than
- * the ring's thin arc. Mirrors lightenedFillColor(_:scheme:) for dark cards.
- */
-export function lightenedFill(hex: string): string {
-  const rgb = parseHex(hex)
-  if (!rgb) return '#ffffff'
-  const [r, g, b] = rgb
-  let t = 1.0
-  while (
-    t > 0.35 &&
-    0.2126 * linear(r * t + (1 - t)) +
-      0.7152 * linear(g * t + (1 - t)) +
-      0.0722 * linear(b * t + (1 - t)) <
-      0.5
-  ) {
-    t -= 0.05
-  }
-  return toHex(r * t + (1 - t), g * t + (1 - t), b * t + (1 - t))
 }
 
 /** Muted variant for the unfilled track: mostly dark grey, enough hue to

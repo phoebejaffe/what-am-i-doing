@@ -2,7 +2,9 @@
 // so the display can be exercised without OAuth.
 import type { CalendarInfo, CalEvent } from './calendar'
 
-export const DEMO = new URLSearchParams(window.location.search).has('demo')
+const QUERY = new URLSearchParams(window.location.search)
+export const DEMO = QUERY.has('demo')
+const OVERLAP = QUERY.has('overlap')
 
 export function demoCalendars(): CalendarInfo[] {
   return [
@@ -29,6 +31,9 @@ export function demoEvents(now: number): CalEvent[] {
     ev('all-day', 'personal', 'Submit expense reports', now, now + 1, '#7ae7bf', true),
     ev('standup', 'work', 'Morning standup', now - 80 * MIN, now - 35 * MIN, '#a4bdfc'),
     ev('deep', 'work', 'Deep work: spec draft', now - 20 * MIN, now + 40 * MIN, '#a4bdfc'),
+    ...(OVERLAP
+      ? [ev('overlap', 'personal', 'Overlapping focus', now - 10 * MIN, now + 30 * MIN, '#7ae7bf')]
+      : []),
     ev('gym', 'personal', 'Gym', now + 10 * MIN, now + 70 * MIN, '#7ae7bf'),
     ev('lunch', 'family', 'Lunch with Sam', now + 45 * MIN, now + 105 * MIN, '#fbd75b', false, 'tentative'),
     ev('sync', 'work', 'Team sync', now + 110 * MIN, now + 140 * MIN, '#a4bdfc'),

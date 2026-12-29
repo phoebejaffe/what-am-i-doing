@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import type { CalEvent } from '../lib/calendar'
-import { lightenedFill } from '../lib/colors'
+import { EVENT_COLOR_ORDER, EVENT_COLOR_PRESETS, mutedTrack } from '../lib/colors'
 import { fmtCountdown, fmtDuration, fmtRange, fmtTime, startOfDay } from '../lib/time'
 import { ProgressRing } from './ProgressRing'
 import { Settings } from './Settings'
@@ -49,6 +49,18 @@ function save(key: string, v: string) {
 
 function fmtRowTime(start: number, end: number, showEndTime: boolean): string {
   return showEndTime ? fmtRange(start, end) : fmtTime(start)
+}
+
+function TimeLabel({ color, children }: { color?: string; children: ReactNode }) {
+  return (
+    <span className="ev-time">
+      <span
+        className={color ? 'ev-dot' : 'ev-dot empty'}
+        style={color ? { background: color } : undefined}
+      />
+      <span className="ev-time-lines">{children}</span>
+    </span>
+  )
 }
 
 type Props = {
@@ -102,9 +114,12 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
   const dayEnd = dayStart + 86_400_000
 
   // Declined events never render; tentative ones need the Maybe setting.
-  const visible = events.filter(
-    (e) => e.rsvp !== 'declined' && (showMaybe || e.rsvp !== 'tentative'),
-  )
+  const visible = events
+    .filter((e) => e.rsvp !== 'declined' && (showMaybe || e.rsvp !== 'tentative'))
+    .map((ev, index) => ({
+      ...ev,
+      color: EVENT_COLOR_PRESETS[EVENT_COLOR_ORDER[index % EVENT_COLOR_ORDER.length]],
+    }))
   const today = visible.filter((e) => e.end > dayStart && e.start < dayEnd)
   const timed = today.filter((e) => !e.allDay)
   const allDay = today.filter((e) => e.allDay)
@@ -129,20 +144,28 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
     rows.splice(shownPast.length, 0, { kind: 'free', until: next.start })
   }
 
-  // The ring tracks the soonest-ending current event; between events it goes
-  // dim and counts down to the next start, like the Live Activity.
+  // Current events nest outward-in in agenda order. The center countdown
+  // still tracks the soonest ending; between events the single ring goes dim
+  // and counts down to the next start, like the Live Activity.
   const ringEvent = current.length
     ? current.reduce((a, b) => (a.end < b.end ? a : b))
     : null
   const ring = ringEvent
     ? {
-        fraction: (now - ringEvent.start) / (ringEvent.end - ringEvent.start),
-        color: lightenedFill(ringEvent.color),
+        rings: current.map((ev) => ({
+          key: ev.key,
+          fraction: (now - ev.start) / (ev.end - ev.start),
+          color: ev.color,
+          track: mutedTrack(ev.color),
+        })),
         label: fmtCountdown(ringEvent.end - now),
       }
     : next
-      ? { fraction: 0, color: 'rgba(255,255,255,0.28)', label: fmtCountdown(next.start - now) }
-      : { fraction: 0, color: 'rgba(255,255,255,0.12)', label: null }
+      ? {
+          rings: [{ fraction: 0, color: 'rgba(255,255,255,0.28)' }],
+          label: fmtCountdown(next.start - now),
+        }
+      : { rings: [{ fraction: 0, color: 'rgba(255,255,255,0.12)' }], label: null }
 
   // The agenda scrolls; the current row's center is anchored 40% down the
   // visible list. Rows render at the largest zoom that keeps at most one
@@ -256,26 +279,30 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
           >
             {allDay.map((ev) => (
               <div className="ev allday" key={ev.key}>
-                <span className="ev-time">all day</span>
+                <TimeLabel color={ev.color}>
+                  <span>all day</span>
+                </TimeLabel>
                 <span className="ev-title">{ev.title}</span>
               </div>
             ))}
             {rows.map((row) =>
               row.kind === 'free' ? (
                 <div className="ev free" key="free">
-                  <span className="ev-time">{fmtRowTime(now, row.until, showEndTimes)}</span>
+                  <TimeLabel>
+                    <span>{fmtRowTime(now, row.until, showEndTimes)}</span>
+                  </TimeLabel>
                   <span className="ev-title">Free until {fmtTime(row.until)}</span>
                 </div>
               ) : (
                 <div className={`ev ${row.state}`} key={row.ev.key}>
-                  <span className="ev-time">
+                  <TimeLabel color={row.ev.color}>
                     <span>{fmtRowTime(row.ev.start, row.ev.end, showEndTimes)}</span>
                     {!showEndTimes && (
                       <span className="ev-duration">
                         {fmtDuration(row.ev.start, row.ev.end)}
                       </span>
                     )}
-                  </span>
+                  </TimeLabel>
                   <span className="ev-title">{row.ev.title}</span>
                 </div>
               ),
@@ -294,7 +321,7 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
           <div className="agenda-pad agenda-pad-bottom" aria-hidden="true" />
         </div>
         <div className="ring-side">
-          <ProgressRing fraction={ring.fraction} color={ring.color} label={ring.label} />
+          <ProgressRing rings={ring.rings} label={ring.label} />
         </div>
       </div>
       <TimelineBar events={visible} now={now} />

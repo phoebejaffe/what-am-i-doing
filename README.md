@@ -11,18 +11,22 @@ after the Time Block iOS Live Activity (`time-block/ios/App/TimeBlockWidget/Time
   End times are hidden by default for new users, so each timed row shows
   its start time with a compact duration underneath (`30m`, `1h 30m`);
   enabling end times shows `start – end` instead. The current event is
-  large and white; past/upcoming events are gray.
+  large and white; past/upcoming events are gray. Every event row has a
+  colored dot left of its time.
   Between events a "Free until …" row fills the current slot; all-day
   events pin to the top.
 - **Right on wide screens, above the agenda on mobile:** a circular
-  progress ring that fills clockwise through the current event
-  (soonest-ending if several overlap), with the remaining time counting
-  down inside it. Text and ring sizing scale primarily with viewport width.
-  Between events the ring dims and counts down to the next start.
+  progress ring that fills clockwise through the current event, with the
+  remaining time counting down inside it. Concurrent events render as
+  concentric rings, outermost in agenda order. Text and ring sizing scale
+  primarily with viewport width. Between events the ring dims and counts
+  down to the next start.
 - **Bottom sliver:** a linear-time bar of the window **now −1h … +3h**.
-  Every event is a rect positioned by absolute time, colored by its
-  calendar, with the elapsed portion filled brighter. Overlapping events
-  pack into lanes; hour ticks and a white now-line mark the timeline.
+  Every event is a rect positioned by absolute time. Events cycle through
+  eight high-contrast Time Block colors rather than using their calendar
+  colors; the same color appears in the agenda dot, progress ring, and
+  timeline fill. Overlapping events pack into lanes; hour ticks and a
+  white now-line mark the timeline.
 
 ## Run
 

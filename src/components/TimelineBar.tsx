@@ -1,5 +1,5 @@
 import type { CalEvent } from '../lib/calendar'
-import { lightenedFill, mutedTrack } from '../lib/colors'
+import { mutedTrack } from '../lib/colors'
 import { fmtHour } from '../lib/time'
 
 /** Linear window rendered by the bottom bar: now−1h … now+3h. */
@@ -94,7 +94,7 @@ export function TimelineBar({ events, now }: { events: CalEvent[]; now: number }
           >
             <div
               className="tl-fill"
-              style={{ width: pct(l.fill), background: lightenedFill(l.ev.color) }}
+              style={{ width: pct(l.fill), background: l.ev.color }}
             />
           </div>
         ))}

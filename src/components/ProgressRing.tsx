@@ -1,35 +1,68 @@
-type Props = {
-  /** 0..1 elapsed fraction of the current event. */
+export type RingProgress = {
+  key?: string
+  /** 0..1 elapsed fraction of the event. */
   fraction: number
-  /** Fill color (already lightened), or dim for "between events". */
+  /** Fill color, or dim for "between events". */
   color: string
-  /** Countdown shown inside the ring, or null. */
+  /** Muted track color, when the ring represents a colored event. */
+  track?: string
+}
+
+type Props = {
+  /** Outermost ring first. */
+  rings: RingProgress[]
+  /** Countdown shown inside the rings, or null. */
   label: string | null
 }
 
+const OUTER_RADIUS = 44
+const INNER_RADIUS = 18
+const MAX_RING_STEP = 8
+
 /**
- * Clock-style fill of the current event's elapsed time — the web analogue of
- * the Live Activity's circular ProgressView(timerInterval:). The sweep starts
- * at 12 o'clock and the countdown clamps at 0:00 rather than counting up.
+ * Clock-style fill of the current events' elapsed time — the web analogue of
+ * the Live Activity's circular ProgressView(timerInterval:). Overlapping
+ * events nest inward in agenda order. Sweeps start at 12 o'clock and the
+ * countdown clamps at 0:00 rather than counting up.
  */
-export function ProgressRing({ fraction, color, label }: Props) {
-  const r = 44
-  const c = 2 * Math.PI * r
-  const clamped = Math.min(1, Math.max(0, fraction))
+export function ProgressRing({ rings, label }: Props) {
+  const count = rings.length
+  const step =
+    count <= 1
+      ? 0
+      : Math.min(MAX_RING_STEP, (OUTER_RADIUS - INNER_RADIUS) / (count - 1))
+  const strokeWidth = count <= 1 ? 7 : Math.max(2, Math.min(6, step * 0.75))
   return (
-    <div className="ring">
+    <div className={count > 1 ? 'ring multi' : 'ring'}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle className="ring-track" cx="50" cy="50" r={r} />
-        <circle
-          className="ring-fill"
-          cx="50"
-          cy="50"
-          r={r}
-          stroke={color}
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - clamped)}
-          transform="rotate(-90 50 50)"
-        />
+        {rings.map((ring, index) => {
+          const r = OUTER_RADIUS - index * step
+          const c = 2 * Math.PI * r
+          const clamped = Math.min(1, Math.max(0, ring.fraction))
+          return (
+            <g key={ring.key ?? index}>
+              <circle
+                className="ring-track"
+                cx="50"
+                cy="50"
+                r={r}
+                strokeWidth={strokeWidth}
+                style={ring.track ? { stroke: ring.track } : undefined}
+              />
+              <circle
+                className="ring-fill"
+                cx="50"
+                cy="50"
+                r={r}
+                stroke={ring.color}
+                strokeWidth={strokeWidth}
+                strokeDasharray={c}
+                strokeDashoffset={c * (1 - clamped)}
+                transform="rotate(-90 50 50)"
+              />
+            </g>
+          )
+        })}
       </svg>
       {label !== null && <div className="ring-label">{label}</div>}
     </div>

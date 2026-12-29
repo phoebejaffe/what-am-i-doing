@@ -30,8 +30,9 @@ events.
   start time. Every event row has a palette dot left of its time,
 - `ProgressRing` right on wide windows and above the agenda on
   narrow/portrait windows: concentric SVG clock-fills for concurrent
-  current events, outermost in agenda order, countdown inside; dim empty
-  ring + countdown-to-next between events. Its diameter is primarily
+  current events, outermost in agenda order, color-matched countdowns
+  stacked inside (white when there is only one); dim empty ring +
+  countdown-to-next between events. Its diameter is primarily
   viewport-width-driven, with a height guard for short windows,
 - `TimelineBar` bottom sliver: **linear time** over now−1h…+3h (unlike the
   Live Activity's compressed segment widths), lanes for overlaps, muted

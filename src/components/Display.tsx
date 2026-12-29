@@ -144,13 +144,10 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
     rows.splice(shownPast.length, 0, { kind: 'free', until: next.start })
   }
 
-  // Current events nest outward-in in agenda order. The center countdown
-  // still tracks the soonest ending; between events the single ring goes dim
-  // and counts down to the next start, like the Live Activity.
-  const ringEvent = current.length
-    ? current.reduce((a, b) => (a.end < b.end ? a : b))
-    : null
-  const ring = ringEvent
+  // Current events nest outward-in in agenda order, with matching countdowns
+  // stacked in the same order. Between events the single ring goes dim and
+  // counts down to the next start, like the Live Activity.
+  const ring = current.length
     ? {
         rings: current.map((ev) => ({
           key: ev.key,
@@ -158,14 +155,18 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
           color: ev.color,
           track: mutedTrack(ev.color),
         })),
-        label: fmtCountdown(ringEvent.end - now),
+        labels: current.map((ev) => ({
+          key: ev.key,
+          text: fmtCountdown(ev.end - now),
+          color: current.length > 1 ? ev.color : undefined,
+        })),
       }
     : next
       ? {
           rings: [{ fraction: 0, color: 'rgba(255,255,255,0.28)' }],
-          label: fmtCountdown(next.start - now),
+          labels: [{ text: fmtCountdown(next.start - now) }],
         }
-      : { rings: [{ fraction: 0, color: 'rgba(255,255,255,0.12)' }], label: null }
+      : { rings: [{ fraction: 0, color: 'rgba(255,255,255,0.12)' }], labels: [] }
 
   // The agenda scrolls; the current row's center is anchored 40% down the
   // visible list. Rows render at the largest zoom that keeps at most one
@@ -173,7 +174,7 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
   // everything) — height no longer caps the zoom, so the list overflows
   // and scrolls. Applied as DOM styles (not React state) so they survive
   // the 4Hz re-renders without churn.
-  const anchorKey = ringEvent?.key ?? (next ? 'free' : 'none')
+  const anchorKey = current[0]?.key ?? (next ? 'free' : 'none')
   useLayoutEffect(() => {
     const el = agendaRef.current
     const inner = innerRef.current
@@ -321,7 +322,7 @@ export function Display({ events, now, notice, onEditCalendars, onSignOut }: Pro
           <div className="agenda-pad agenda-pad-bottom" aria-hidden="true" />
         </div>
         <div className="ring-side">
-          <ProgressRing rings={ring.rings} label={ring.label} />
+          <ProgressRing rings={ring.rings} labels={ring.labels} />
         </div>
       </div>
       <TimelineBar events={visible} now={now} />

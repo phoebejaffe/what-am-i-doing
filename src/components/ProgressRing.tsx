@@ -8,11 +8,18 @@ export type RingProgress = {
   track?: string
 }
 
+export type RingLabel = {
+  key?: string
+  text: string
+  /** Matching event color for concurrent events; omitted means white. */
+  color?: string
+}
+
 type Props = {
   /** Outermost ring first. */
   rings: RingProgress[]
-  /** Countdown shown inside the rings, or null. */
-  label: string | null
+  /** Countdowns shown inside the rings, outermost ring first. */
+  labels: RingLabel[]
 }
 
 const OUTER_RADIUS = 44
@@ -23,15 +30,20 @@ const MAX_RING_STEP = 8
  * Clock-style fill of the current events' elapsed time — the web analogue of
  * the Live Activity's circular ProgressView(timerInterval:). Overlapping
  * events nest inward in agenda order. Sweeps start at 12 o'clock and the
- * countdown clamps at 0:00 rather than counting up.
+ * countdowns clamp at 0:00 rather than counting up.
  */
-export function ProgressRing({ rings, label }: Props) {
+export function ProgressRing({ rings, labels }: Props) {
   const count = rings.length
   const step =
     count <= 1
       ? 0
       : Math.min(MAX_RING_STEP, (OUTER_RADIUS - INNER_RADIUS) / (count - 1))
-  const strokeWidth = count <= 1 ? 7 : Math.max(2, Math.min(6, step * 0.75))
+  const strokeWidth =
+    count <= 1 ? 7 : Math.max(2, Math.min(count >= 3 ? 4 : 6, step * 0.75))
+  const labelClass =
+    labels.length > 1
+      ? `ring-labels count-${Math.min(labels.length, 4)}`
+      : 'ring-labels'
   return (
     <div className={count > 1 ? 'ring multi' : 'ring'}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -64,7 +76,19 @@ export function ProgressRing({ rings, label }: Props) {
           )
         })}
       </svg>
-      {label !== null && <div className="ring-label">{label}</div>}
+      {labels.length > 0 && (
+        <div className={labelClass}>
+          {labels.map((label, index) => (
+            <div
+              className="ring-label"
+              key={label.key ?? index}
+              style={label.color ? { color: label.color } : undefined}
+            >
+              {label.text}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

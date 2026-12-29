@@ -18,9 +18,10 @@ after the Time Block iOS Live Activity (`time-block/ios/App/TimeBlockWidget/Time
 - **Right on wide screens, above the agenda on mobile:** a circular
   progress ring that fills clockwise through the current event, with the
   remaining time counting down inside it. Concurrent events render as
-  concentric rings, outermost in agenda order. Text and ring sizing scale
-  primarily with viewport width. Between events the ring dims and counts
-  down to the next start.
+  concentric rings, outermost in agenda order, with matching colored
+  countdowns stacked inside; a single countdown stays white. Text and ring
+  sizing scale primarily with viewport width. Between events the ring dims
+  and counts down to the next start.
 - **Bottom sliver:** a linear-time bar of the window **now −1h … +3h**.
   Every event is a rect positioned by absolute time. Events cycle through
   eight high-contrast Time Block colors rather than using their calendar

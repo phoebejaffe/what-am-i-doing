@@ -379,11 +379,12 @@ button {
 
 .tl-now {
   position: absolute;
-  top: -3px;
+  top: -7px;
   bottom: -3px;
-  width: 2px;
-  background: #fff;
-  border-radius: 1px;
+  width: 3px;
+  background: #e33229;
+  border-radius: 1.5px;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.85);
 }
 
 /* ---------- corner controls ---------- */

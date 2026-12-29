@@ -41,8 +41,9 @@ Event colors do not come from Google Calendar. `src/lib/colors.ts` reuses
 Time Block's eight block colors and cycles them through visible events in
 the order `0,2,4,6,1,3,5,7`; the same assigned color drives each event's
 agenda dot, ring, and timeline fill so overlapping events can be matched at
-a glance. `mutedTrack` remains a direct port of the dark-scheme Live
-Activity color math.
+a glance. `mutedTrack` derives from the dark-scheme Live Activity color math
+but uses a darker base so unfilled timeline segments recede behind the bright
+fills.
 
 ## Auth + API
 

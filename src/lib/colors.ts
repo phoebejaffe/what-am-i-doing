@@ -36,10 +36,11 @@ function toHex(r: number, g: number, b: number): string {
 }
 
 /** Muted variant for the unfilled track: mostly dark grey, enough hue to
- * tell segments apart. Mirrors mutedTrackColor(_:scheme:) with base 0.18. */
+ * tell segments apart. Derived from mutedTrackColor(_:scheme:), with a
+ * darker base for this display. */
 export function mutedTrack(hex: string): string {
   const rgb = parseHex(hex)
-  const base = 0.18
+  const base = 0.12
   if (!rgb) return toHex(base, base, base)
   const mix = 0.5
   return toHex(

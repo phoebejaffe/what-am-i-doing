@@ -26,7 +26,7 @@ after the Time Block iOS Live Activity (`time-block/ios/App/TimeBlockWidget/Time
   eight high-contrast Time Block colors rather than using their calendar
   colors; the same color appears in the agenda dot, progress ring, and
   timeline fill. Overlapping events pack into lanes; hour ticks and a
-  white now-line mark the timeline.
+  red now-line with a subtle black shadow marks the timeline.
 
 ## Run
 

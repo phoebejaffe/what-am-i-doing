@@ -5,6 +5,7 @@ import { SignIn } from './components/SignIn'
 import { useCalendars, useEvents } from './hooks/useEvents'
 import { useGoogleSession } from './hooks/useGoogleSession'
 import { useNow } from './hooks/useNow'
+import { useWakeLock } from './hooks/useWakeLock'
 import { DEMO, demoCalendars, demoEvents } from './lib/demo'
 
 const SEL_KEY = 'waid.calendars'
@@ -24,6 +25,7 @@ function loadSelection(): string[] | null {
 }
 
 export default function App() {
+  useWakeLock()
   return DEMO ? <DemoApp /> : <RealApp />
 }
 

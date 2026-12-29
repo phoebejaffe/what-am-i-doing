@@ -11,7 +11,7 @@ type Laid = {
   lane: number
   left: number
   width: number
-  /** 0..1 elapsed fraction inside this event. */
+  /** 0..1 elapsed fraction inside the visible portion of this event. */
   fill: number
 }
 
@@ -49,7 +49,7 @@ export function TimelineBar({ events, now }: { events: CalEvent[]; now: number }
       lane,
       left: (s - w0) / span,
       width: (e - s) / span,
-      fill: Math.min(1, Math.max(0, (now - ev.start) / (ev.end - ev.start))),
+      fill: (Math.min(e, Math.max(s, now)) - s) / (e - s),
     }
   })
   const lanes = Math.max(1, laneEnds.length)

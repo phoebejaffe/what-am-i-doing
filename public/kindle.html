@@ -2,55 +2,166 @@
 <html>
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=758, initial-scale=1">
 <title>What Am I Doing?</title>
 <style>
-html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
-#waid-page{padding:22px 26px 140px}
-.header{overflow:hidden;border-bottom:3px solid #000;padding-bottom:8px;font-size:28px;font-weight:bold}
-.header .date{float:right;color:#555;font-weight:normal}
-.status{padding:18px 0 12px;border-bottom:2px solid #999}
-.label{font-size:17px;letter-spacing:2px;color:#666}
-.allday{font-size:20px;margin-bottom:9px}
-.allday span{display:inline-block;border:2px solid #000;padding:2px 7px;margin:0 7px 4px 0}
-.title{font-size:46px;line-height:1.05;font-weight:bold;margin:9px 0 3px}
-.countdown{font-size:74px;line-height:1;font-weight:bold;letter-spacing:-2px}
-.currentTitle{margin-top:19px}
-.currentCountdownLine{white-space:nowrap}
-.currentCountdownLine .countdown{display:inline-block;font-size:54px;vertical-align:baseline}
-.currentEnd{display:inline-block;margin-left:12px;font-size:30px;line-height:1.1;color:#555;vertical-align:baseline}
-.subtitle{font-size:22px;color:#555;margin-top:7px}
-.overlap{font-size:19px;color:#444;margin-top:7px}
-.progress{height:24px;border:3px solid #000;margin-top:12px;background:#fff}
-.progress div{height:24px;background:#000}
-.agenda{padding:11px 0 7px;border-bottom:2px solid #999}
-.row{overflow:hidden;padding:4px 0;font-size:21px;line-height:1.12}
-.row + .row{margin-top:1px}
-.rowTime{float:left;width:150px;color:#555}
-.rowTitle{margin-left:158px;white-space:nowrap;overflow:hidden}
-.row.future .rowTitle{font-size:23px}
-.row.current{font-weight:bold}
-.row.current .rowTime{color:#000}
-.row.next{font-weight:bold}
-.row.allday{color:#444}
+html,body{margin:0;padding:0;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
+body{width:758px;height:1024px;overflow:hidden}
+#waid-page{position:relative;width:758px;height:1024px;overflow:hidden;-webkit-box-sizing:border-box;box-sizing:border-box}
+#waid-mode{position:absolute;right:8px;top:8px;z-index:30;width:124px;height:44px;margin:0;padding:0;border:3px solid #000;background:#fff;color:#000;font-size:12px;font-weight:bold;letter-spacing:1px;text-align:center}
+.header{overflow:hidden}
+.error{border:3px solid #000;padding:18px;margin-top:30px;font-size:24px;line-height:1.3}
+.small{font-size:16px;color:#666;margin-top:8px}
+
+/* Original design */
+.mode-classic #waid-page{padding:22px 26px 140px}
+.mode-classic .header{border-bottom:3px solid #000;padding-bottom:8px;font-size:28px;font-weight:bold}
+.mode-classic .header .time{float:left}
+.mode-classic .header .date{float:right;margin-right:126px;color:#555;font-weight:normal}
+.mode-classic .status{padding:18px 0 12px;border-bottom:2px solid #999}
+.mode-classic #waid-agenda{margin-top:24px}
+.classicLabel{font-size:17px;letter-spacing:2px;color:#666}
+.classicAllDay{font-size:20px;margin-bottom:9px}
+.classicAllDay>span{display:inline-block;border:2px solid #000;padding:2px 7px;margin:0 7px 4px 0}
+.classicTitle{font-size:46px;line-height:1.05;font-weight:bold;margin:9px 0 3px}
+.classicCountdown{font-size:74px;line-height:1;font-weight:bold;letter-spacing:-2px}
+.classicCurrentTitle{margin-top:19px;font-size:54px;line-height:1.02}
+.classicCountdownLine{white-space:nowrap}
+.classicCountdownLine .classicCountdown{display:inline-block;font-size:54px;vertical-align:baseline}
+.classicEnd{display:inline-block;margin-left:12px;font-size:30px;line-height:1.1;color:#555;vertical-align:baseline}
+.classicSubtitle{font-size:22px;color:#555;margin-top:7px}
+.classicProgress{height:24px;border:3px solid #000;margin-top:12px;background:#fff}
+.classicProgress>.eventFill{height:24px}
+.classicMultiEvent{padding:9px 0 10px;border-top:2px solid #999}
+.classicMultiEvent:first-child{border-top:0;padding-top:0}
+.classicMultiTitle{font-weight:bold;line-height:1.05;margin-bottom:3px}
+.classicMultiLine{overflow:hidden;white-space:nowrap}
+.classicMultiCount{float:left;font-weight:bold;letter-spacing:-1px}
+.classicMultiEnd{float:right;color:#555}
+.classicMultiProgress{clear:both;height:18px;border:3px solid #000;margin-top:7px;background:#fff}
+.classicMultiProgress>.eventFill{height:18px}
+.classicMultiCount2 .classicMultiTitle{font-size:38px}
+.classicMultiCount2 .classicMultiCount{font-size:38px}
+.classicMultiCount2 .classicMultiEnd{font-size:23px;padding-top:8px}
+.classicMultiCount3 .classicMultiTitle{font-size:33px}
+.classicMultiCount3 .classicMultiCount{font-size:31px}
+.classicMultiCount3 .classicMultiEnd{font-size:20px;padding-top:6px}
+.classicMultiCount4 .classicMultiEvent{padding:7px 0 8px}
+.classicMultiCount4 .classicMultiTitle{font-size:28px}
+.classicMultiCount4 .classicMultiCount{font-size:26px}
+.classicMultiCount4 .classicMultiEnd{font-size:18px;padding-top:4px}
+.classicRow{overflow:hidden;padding:4px 0;font-size:21px;line-height:1.12}
+.classicRow + .classicRow{margin-top:1px}
+.classicRowTime{float:left;width:150px;color:#555;white-space:nowrap}
+.classicRowTitle{margin-left:158px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.classicRowTitle .ownerMark{width:16px;height:16px;margin-right:7px}
+.classicRow.future .classicRowTitle{font-size:23px}
+.classicRow.current{font-weight:bold}
+.classicRow.current .classicRowTime{color:#000}
+.classicRow.next{font-weight:bold}
+.classicRow.allday{color:#444}
+.classicEmpty{font-size:23px;color:#666;padding:10px 0}
+
+/* Brutalist type design */
+.statusTitle{font-weight:bold}
+.countLabel{display:block;font-size:14px;letter-spacing:1.7px;margin-bottom:6px}
+.countValue{display:block;line-height:1;font-weight:bold}
+.allDayStrip{overflow:hidden;font-weight:bold}
+.allDayTag{float:left;letter-spacing:1.5px}
+.allDayItems{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.allDayItems span{display:inline-block;margin-right:12px}
+.agenda{border:0;padding:0}
+.agendaHead{overflow:hidden;font-weight:bold;letter-spacing:1.6px}
+.agendaHead .hint{float:right;font-size:14px;letter-spacing:1px}
+.row{overflow:hidden;border-top:3px solid #000;line-height:1.1;-webkit-box-sizing:border-box;box-sizing:border-box}
+.rowTime{float:right;width:172px;padding-top:3px;text-align:right;font-weight:bold;white-space:nowrap}
+.rowTitle{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowTitle.rowTitleMedium{font-size:25px}
+.rowTitle.rowTitleLong{font-size:22px}
+.moreRow{border-top:3px solid #000;text-align:right;font-weight:bold}
 .emptyAgenda{font-size:23px;color:#666;padding:10px 0}
+.mode-type #waid-page{padding:14px 28px 145px}
+.mode-type .header{height:82px;border-top:7px solid #000;margin-top:20px;padding-top:7px;-webkit-box-sizing:border-box;box-sizing:border-box}
+.mode-type .header .time{float:right;margin-right:126px;font-size:43px;line-height:1;font-weight:bold;letter-spacing:-1px}
+.mode-type .header .date{float:left;margin-top:17px;font-size:17px;font-weight:bold;letter-spacing:1px}
+.mode-type .typeEyebrow{margin-top:5px;font-size:16px;line-height:20px;font-weight:bold;letter-spacing:2px}
+.mode-type .statusTitle{margin:7px 0 0;text-transform:uppercase;font-size:72px;line-height:.92;letter-spacing:-3px}
+.mode-type .statusTitle.titleMedium{font-size:54px;line-height:.95;letter-spacing:-2px}
+.mode-type .statusTitle.titleLong{font-size:38px;line-height:.98;letter-spacing:-1px}
+.mode-type .typeUnderline{height:7px;background:#000;margin:11px 0 13px}
+.mode-type .typeCount{height:116px;border:5px solid #000;overflow:hidden;-webkit-box-sizing:border-box;box-sizing:border-box}
+.mode-type .typeCountLeft{float:left;width:59%;height:106px;padding:13px 0 0 20px;background:#000;color:#fff;-webkit-box-sizing:border-box;box-sizing:border-box}
+.mode-type .typeCountLeft .countValue{font-size:55px;letter-spacing:-2px;white-space:nowrap}
+.mode-type .typeCountLeft .countLabel{margin-top:7px;margin-bottom:0;color:#fff}
+.mode-type .typeCountRight{float:right;width:39%;height:106px;padding:17px 17px 0 0;text-align:right;-webkit-box-sizing:border-box;box-sizing:border-box}
+.mode-type .typeCountRight .countLabel{font-weight:bold}
+.mode-type .typeCountRight .countValue{font-size:34px;margin-top:5px;white-space:nowrap}
+.mode-type .typeSingleProgress{height:15px;border:3px solid #000;margin-top:8px;background:#fff}
+.mode-type .typeSingleProgress>.eventFill{height:15px}
+.mode-type .statusTitle .ownerMark{width:26px;height:26px;margin-right:10px}
+.mode-type .typeMultiEvent{border:4px solid #000;margin-top:8px;padding:10px 12px;-webkit-box-sizing:border-box;box-sizing:border-box}
+.mode-type .typeMultiTop{overflow:hidden}
+.mode-type .typeMultiCountdown{float:right;margin-left:14px;font-weight:bold;letter-spacing:-1px;white-space:nowrap}
+.mode-type .typeMultiTitle{font-weight:bold;text-transform:uppercase;line-height:1.02}
+.mode-type .typeMultiTitle .ownerMark{width:18px;height:18px;margin-right:8px}
+.mode-type .typeMultiMeta{overflow:hidden;margin-top:5px;font-size:14px;font-weight:bold;letter-spacing:1.3px}
+.mode-type .typeMultiEnd{float:right}
+.mode-type .typeMultiProgress{clear:both;height:18px;border:3px solid #000;margin-top:8px;background:#fff}
+.mode-type .typeMultiProgress>.eventFill{height:18px}
+.mode-type .typeMultiCount2 .typeMultiTitle{font-size:36px}
+.mode-type .typeMultiCount2 .typeMultiCountdown{font-size:36px}
+.mode-type .typeMultiCount3 .typeMultiTitle{font-size:30px}
+.mode-type .typeMultiCount3 .typeMultiCountdown{font-size:30px}
+.mode-type .typeMultiCount4 .typeMultiEvent{padding:8px 10px}
+.mode-type .typeMultiCount4 .typeMultiTitle{font-size:25px}
+.mode-type .typeMultiCount4 .typeMultiCountdown{font-size:25px}
+.mode-type .allDayStrip{margin-top:12px;border-top:4px solid #000;border-bottom:4px solid #000;padding:10px 0;font-size:26px;line-height:30px}
+.mode-type .allDayTag{width:128px;font-size:14px;line-height:29px}
+.mode-type .agendaHead{margin-top:14px;font-size:16px}
+.mode-type .row{min-height:58px;padding:13px 0 11px}
+.mode-type .rowTime{font-size:19px}
+.mode-type .rowTitle{margin-right:178px;font-size:29px;line-height:1.04;white-space:normal;overflow:visible;text-overflow:clip}
+.mode-type .rowTitle .ownerMark{width:16px;height:16px;margin-right:7px}
+.mode-type .row.next .rowTitle{font-size:31px}
+.mode-type .row.next .rowTitle.rowTitleMedium{font-size:26px}
+.mode-type .row.next .rowTitle.rowTitleLong{font-size:23px}
+.mode-type .moreRow{padding:7px 0 0;font-size:17px}
+
+/* Calendar ownership. Masumi uses a small tiled bitmap for older WebKit. */
+.ownerMark{display:inline-block;width:18px;height:18px;margin-right:9px;border:2px solid #000;vertical-align:middle;overflow:hidden;-webkit-box-sizing:border-box;box-sizing:border-box}
+.ownerMark.ownerPhoebe{background:#000}
+.ownerMark.ownerMasumi{background:#eee url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAMUlEQVR4nGNwc3P7D8Lv3r3DihnwSYLkGPBJ4lSAbC2GAnQ3MeCTRFGAyzcM+CRBGACcPNLB4+pW/wAAAABJRU5ErkJggg==") repeat}
+.ownerMark.ownerShared>span{display:block;float:left;width:50%;height:100%}
+.ownerSharedSolid{background:#000}
+.ownerSharedHatch{background:#eee url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAMUlEQVR4nGNwc3P7D8Lv3r3DihnwSYLkGPBJ4lSAbC2GAnQ3MeCTRFGAyzcM+CRBGACcPNLB4+pW/wAAAABJRU5ErkJggg==") repeat}
+.eventFill{height:100%;overflow:hidden}
+.eventFill.ownerPhoebe{background:#000}
+.eventFill.ownerMasumi{background:#eee url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAMUlEQVR4nGNwc3P7D8Lv3r3DihnwSYLkGPBJ4lSAbC2GAnQ3MeCTRFGAyzcM+CRBGACcPNLB4+pW/wAAAABJRU5ErkJggg==") repeat}
+.eventFill.ownerShared>span{display:block;float:left;width:50%;height:100%}
+.eventFill.ownerUnknown{background:#000}
+
+/* Original global linear timeline */
 .timelineWrap{position:fixed;left:26px;right:26px;bottom:12px;z-index:5;background:#fff;padding:9px 0 8px}
 .timelineLabel{font-size:15px;color:#666;letter-spacing:1px}
 .timeline{position:relative;border:2px solid #000;margin-top:5px;background:#fff}
-.eventBar{position:absolute;height:10px}
-.futureEvent{background:#999}
-.nowEvent{background:#000}
+.eventBar{position:absolute;height:10px;overflow:hidden}
+.eventBar.ownerPhoebe{background:#000}
+.eventBar.ownerMasumi{background:#eee url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAMUlEQVR4nGNwc3P7D8Lv3r3DihnwSYLkGPBJ4lSAbC2GAnQ3MeCTRFGAyzcM+CRBGACcPNLB4+pW/wAAAABJRU5ErkJggg==") repeat}
+.eventBar.ownerShared>span{display:block;float:left;width:50%;height:100%}
+.eventBar.ownerUnknown{background:#000}
+.eventBar.futureEvent{opacity:.6}
+.eventBar.futureEvent.ownerUnknown{background:#999}
 .nowLine{position:absolute;top:0;bottom:0;border-left:4px solid #000}
 .tick{position:absolute;top:0;bottom:0;border-left:1px solid #ddd}
 .timelineTimes{overflow:hidden;font-size:15px;color:#666;margin-top:3px}
 .timelineTimes span:last-child{float:right}
-.error{border:3px solid #000;padding:18px;margin-top:30px;font-size:24px;line-height:1.3}
-.small{font-size:16px;color:#666;margin-top:8px}
 </style>
 </head>
-<body>
+<body class="mode-classic">
 <div id="waid-page">
-  <div class="header"><span id="waid-time">--:--</span><span class="date" id="waid-date">loading</span></div>
-  <div id="waid-status" class="status"><div class="title">Loading…</div></div>
+  <button id="waid-mode" type="button">MODE CLASSIC</button>
+  <div class="header"><span id="waid-time" class="time">--:--</span><span class="date" id="waid-date">loading</span></div>
+  <div id="waid-status" class="status"><div class="classicTitle">Loading...</div></div>
   <div id="waid-agenda" class="agenda"></div>
   <div id="waid-timeline" class="timelineWrap"></div>
   <div id="waid-error"></div>
@@ -60,14 +171,18 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
 (function () {
   var POLL_MS = 10000;
   var REQUEST_TIMEOUT_MS = 18000;
-  var AGENDA_ROWS = 7;
+  var CLASSIC_AGENDA_ROWS = 7;
+  var TYPE_AGENDA_ROWS = 3;
   var TIMELINE_MINUTES_BEFORE = 30;
   var TIMELINE_WINDOW_MINUTES = 90;
   var TIMELINE_SNAP_MINUTES = 15;
   var FUTURE_HOURS = 8;
+  var MODE_KEY = 'waid.kindle-mode';
   var serverOffset = 0;
   var requestTimer = null;
   var pendingScript = null;
+  var lastData = null;
+  var displayMode = 'classic';
 
   function findParam(text, name) {
     if (!text || text.length < 2) return '';
@@ -90,6 +205,30 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
     if (value) return value;
     if (window.WAID_PARAMS) return findParam(window.WAID_PARAMS, name);
     return '';
+  }
+
+  function storedMode() {
+    try {
+      if (window.localStorage) return window.localStorage.getItem(MODE_KEY) || '';
+    } catch (ignore) {}
+    return '';
+  }
+
+  function saveMode(mode) {
+    try {
+      if (window.localStorage) window.localStorage.setItem(MODE_KEY, mode);
+    } catch (ignore) {}
+  }
+
+  function validMode(mode) {
+    return mode === 'type' ? 'type' : 'classic';
+  }
+
+  function applyMode(mode) {
+    displayMode = validMode(mode);
+    document.body.className = 'mode-' + displayMode;
+    var button = document.getElementById('waid-mode');
+    if (button) button.innerHTML = displayMode === 'classic' ? 'MODE CLASSIC' : 'MODE TYPE';
   }
 
   function nowMs() {
@@ -128,10 +267,11 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
   }
 
   function formatDate(ms) {
-    var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var classic = displayMode === 'classic';
+    var days = classic ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    var months = classic ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
     var d = pacificDate(ms);
-    return days[d.getUTCDay()] + ', ' + months[d.getUTCMonth()] + ' ' + d.getUTCDate();
+    return days[d.getUTCDay()] + (classic ? ', ' : ' ') + months[d.getUTCMonth()] + ' ' + d.getUTCDate();
   }
 
   function formatCountdown(ms) {
@@ -146,17 +286,29 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
     return parts.length ? parts.join(' ') : '0s';
   }
 
-  function formatCompactTime(ms) {
+  function formatTimeLeft(ms) {
+    return formatCountdown(ms) + ' left';
+  }
+
+  function compactParts(ms) {
     var d = pacificDate(ms);
     var h = d.getUTCHours();
     var suffix = h >= 12 ? 'p' : 'a';
     h = h % 12;
     if (!h) h = 12;
-    return h + ':' + pad2(d.getUTCMinutes()) + suffix;
+    return { time: h + ':' + pad2(d.getUTCMinutes()), suffix: suffix };
+  }
+
+  function formatCompactTime(ms) {
+    var parts = compactParts(ms);
+    return parts.time + parts.suffix;
   }
 
   function formatRange(start, end) {
-    return formatCompactTime(start) + '–' + formatCompactTime(end);
+    var first = compactParts(start);
+    var last = compactParts(end);
+    var startText = first.time + (first.suffix === last.suffix ? '' : first.suffix);
+    return startText + '-' + last.time + last.suffix;
   }
 
   function escapeHtml(value) {
@@ -178,6 +330,58 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
     if (el && el.innerHTML !== escapeHtml(text)) el.innerHTML = escapeHtml(text);
   }
 
+  function appendCalendarValue(values, value) {
+    if (!value) return;
+    if (Object.prototype.toString.call(value) === '[object Array]') {
+      for (var i = 0; i < value.length; i++) appendCalendarValue(values, value[i]);
+      return;
+    }
+    values.push(String(value));
+  }
+
+  function calendarOwner(ev) {
+    var values = [];
+    appendCalendarValue(values, ev.calendarId);
+    appendCalendarValue(values, ev.calendarIds);
+    appendCalendarValue(values, ev.calendar);
+    appendCalendarValue(values, ev.calendars);
+    var text = values.join(' ').toLowerCase();
+    var phoebe = text.indexOf('phoebe') !== -1;
+    var masumi = text.indexOf('masumi') !== -1;
+    if (phoebe && masumi) return 'PM';
+    if (phoebe) return 'P';
+    if (masumi) return 'M';
+    return '';
+  }
+
+  function ownerClass(ev) {
+    var owner = calendarOwner(ev);
+    if (owner === 'M') return 'ownerMasumi';
+    if (owner === 'PM') return 'ownerShared';
+    if (owner === 'P') return 'ownerPhoebe';
+    return 'ownerUnknown';
+  }
+
+  function ownerMarker(ev) {
+    var owner = calendarOwner(ev);
+    if (!owner) return '';
+    var children = owner === 'PM'
+      ? '<span class="ownerSharedSolid"></span><span class="ownerSharedHatch"></span>'
+      : '';
+    return '<span class="ownerMark ' + ownerClass(ev) + '">' + children + '</span>';
+  }
+
+  function eventTitleHtml(ev) {
+    return ownerMarker(ev) + escapeHtml(ev.title || '');
+  }
+
+  function eventFillHtml(ev, pct) {
+    var children = calendarOwner(ev) === 'PM'
+      ? '<span class="ownerSharedSolid"></span><span class="ownerSharedHatch"></span>'
+      : '';
+    return '<div class="eventFill ' + ownerClass(ev) + '" style="width:' + pct + '%">' + children + '</div>';
+  }
+
   function splitEvents(events, now) {
     var current = [];
     var upcoming = [];
@@ -195,76 +399,200 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
     return { current: current, upcoming: upcoming, allDay: allDay };
   }
 
-  function renderStatus(parts, now) {
+  function eventProgressPct(ev, now) {
+    var total = Math.max(1, ev.end - ev.start);
+    var elapsed = Math.max(0, Math.min(total, now - ev.start));
+    return Math.round((elapsed / total) * 100);
+  }
+
+  function renderClassicCurrentEvents(parts, now) {
+    var count = parts.current.length;
+    var html = '<div class="classicMultiCount' + Math.min(count, 4) + '">';
+    for (var i = 0; i < count; i++) {
+      var ev = parts.current[i];
+      html += '<div class="classicMultiEvent">' +
+        '<div class="classicMultiTitle">' + eventTitleHtml(ev) + '</div>' +
+        '<div class="classicMultiLine"><span class="classicMultiCount">' + escapeHtml(formatTimeLeft(Math.max(0, ev.end - now))) + '</span>' +
+        '<span class="classicMultiEnd">ends ' + escapeHtml(formatTime(ev.end)) + '</span></div>' +
+        '<div class="classicMultiProgress">' + eventFillHtml(ev, eventProgressPct(ev, now)) + '</div>' +
+        '</div>';
+    }
+    return html + '</div>';
+  }
+
+  function renderClassicStatus(parts, now) {
     var html = '';
     var i;
     if (parts.allDay.length) {
-      html += '<div class="allday">';
+      html += '<div class="classicAllDay">';
       for (i = 0; i < parts.allDay.length && i < 2; i++) {
-        html += '<span>' + escapeHtml(parts.allDay[i].title) + '</span>';
+        html += '<span>' + eventTitleHtml(parts.allDay[i]) + '</span>';
       }
       html += '</div>';
     }
 
     if (parts.current.length) {
       var ev = parts.current[0];
-      var remaining = Math.max(0, ev.end - now);
-      var total = Math.max(1, ev.end - ev.start);
-      var elapsed = Math.max(0, Math.min(total, now - ev.start));
-      var pct = Math.round((elapsed / total) * 100);
-      html += '<div class="title currentTitle">' + escapeHtml(ev.title) + '</div>' +
-        '<div class="currentCountdownLine"><span class="countdown">' + escapeHtml(formatCountdown(remaining)) +
-        '</span><span class="currentEnd">ends ' + escapeHtml(formatTime(ev.end)) + '</span></div>' +
-        '<div class="progress"><div style="width:' + pct + '%"></div></div>';
       if (parts.current.length > 1) {
-        html += '<div class="overlap">also now: ';
-        for (i = 1; i < parts.current.length && i < 3; i++) {
-          if (i > 1) html += ', ';
-          html += escapeHtml(parts.current[i].title);
-        }
-        html += '</div>';
+        html += renderClassicCurrentEvents(parts, now);
+      } else {
+        html += '<div class="classicTitle classicCurrentTitle">' + eventTitleHtml(ev) + '</div>' +
+          '<div class="classicCountdownLine"><span class="classicCountdown">' + escapeHtml(formatTimeLeft(Math.max(0, ev.end - now))) +
+          '</span><span class="classicEnd">ends ' + escapeHtml(formatTime(ev.end)) + '</span></div>' +
+          '<div class="classicProgress">' + eventFillHtml(ev, eventProgressPct(ev, now)) + '</div>';
       }
     } else if (parts.upcoming.length) {
       var next = parts.upcoming[0];
       var until = Math.max(0, next.start - now);
-      html += '<div class="label">FREE</div>' +
-        '<div class="title">Free time</div>' +
-        '<div class="countdown">' + escapeHtml(formatCountdown(until)) + '</div>' +
-        '<div class="subtitle">until ' + escapeHtml(next.title) + ' at ' + escapeHtml(formatTime(next.start)) + '</div>' +
-        '<div class="progress"><div style="width:0%"></div></div>';
+      html += '<div class="classicLabel">FREE</div>' +
+        '<div class="classicTitle">Free time</div>' +
+        '<div class="classicCountdown">' + escapeHtml(formatCountdown(until)) + '</div>' +
+        '<div class="classicSubtitle">until ' + eventTitleHtml(next) + ' at ' + escapeHtml(formatTime(next.start)) + '</div>' +
+        '<div class="classicProgress"><div style="width:0%"></div></div>';
     } else {
-      html += '<div class="label">FREE</div>' +
-        '<div class="title">No upcoming events</div>' +
-        '<div class="countdown">—</div>' +
-        '<div class="subtitle">nothing scheduled in the next 8 hours</div>';
+      html += '<div class="classicLabel">FREE</div>' +
+        '<div class="classicTitle">No upcoming events</div>' +
+        '<div class="classicCountdown">--</div>' +
+        '<div class="classicSubtitle">nothing scheduled in the next 8 hours</div>';
     }
     return html;
   }
 
-  function agendaRow(time, text, className) {
-    return '<div class="row ' + className + '"><div class="rowTime">' + escapeHtml(time) +
-      '</div><div class="rowTitle">' + escapeHtml(text) + '</div></div>';
+  function classicAgendaRow(time, ev, className) {
+    return '<div class="classicRow ' + className + '"><div class="classicRowTime">' + escapeHtml(time) +
+      '</div><div class="classicRowTitle">' + eventTitleHtml(ev) + '</div></div>';
   }
 
-  function renderAgenda(parts) {
+  function renderClassicAgenda(parts) {
     var rows = '';
     var count = 0;
     var i, ev;
-    for (i = 0; i < parts.allDay.length && count < AGENDA_ROWS; i++) {
-      rows += agendaRow('all day', parts.allDay[i].title, 'allday');
+    for (i = 0; i < parts.allDay.length && count < CLASSIC_AGENDA_ROWS; i++) {
+      rows += classicAgendaRow('all day', parts.allDay[i], 'allday');
       count++;
     }
-    for (i = 0; i < parts.current.length && count < AGENDA_ROWS; i++) {
+    for (i = 0; i < parts.current.length && count < CLASSIC_AGENDA_ROWS; i++) {
       ev = parts.current[i];
-      rows += agendaRow(formatRange(ev.start, ev.end), ev.title, 'current');
+      rows += classicAgendaRow(formatRange(ev.start, ev.end), ev, 'current');
       count++;
     }
-    for (i = 0; i < parts.upcoming.length && count < AGENDA_ROWS; i++) {
+    for (i = 0; i < parts.upcoming.length && count < CLASSIC_AGENDA_ROWS; i++) {
       ev = parts.upcoming[i];
-      rows += agendaRow(formatRange(ev.start, ev.end), ev.title, i === 0 ? 'future next' : 'future');
+      rows += classicAgendaRow(formatRange(ev.start, ev.end), ev, i === 0 ? 'future next' : 'future');
       count++;
     }
-    if (!rows) rows = '<div class="emptyAgenda">No events in the next 8 hours</div>';
+    if (!rows) rows = '<div class="classicEmpty">No events in the next 8 hours</div>';
+    return rows;
+  }
+
+  function titleClass(title) {
+    if (title.length > 24) return 'titleLong';
+    if (title.length > 14) return 'titleMedium';
+    return 'titleShort';
+  }
+
+  function typeModel(parts, now) {
+    var model;
+    if (parts.current.length) {
+      var ev = parts.current[0];
+      model = {
+        label: 'IN PROGRESS',
+        title: ev.title,
+        count: formatCountdown(Math.max(0, ev.end - now)),
+        countLabel: 'TIME LEFT',
+        endLabel: 'ENDS AT',
+        endValue: formatTime(ev.end),
+        pct: eventProgressPct(ev, now)
+      };
+    } else if (parts.upcoming.length) {
+      var next = parts.upcoming[0];
+      model = {
+        label: 'FREE',
+        title: 'Free time',
+        count: formatCountdown(Math.max(0, next.start - now)),
+        countLabel: 'TIME UNTIL NEXT',
+        endLabel: 'NEXT AT',
+        endValue: formatTime(next.start)
+      };
+    } else {
+      model = {
+        label: 'FREE',
+        title: 'No upcoming events',
+        count: '--',
+        countLabel: 'TIME UNTIL NEXT',
+        endLabel: 'NEXT AT',
+        endValue: '--'
+      };
+    }
+    model.titleClass = titleClass(model.title);
+    return model;
+  }
+
+  function renderTypeAllDay(parts) {
+    if (!parts.allDay.length) return '';
+    var html = '<div class="allDayStrip"><span class="allDayTag">ALL DAY</span><span class="allDayItems">';
+    for (var i = 0; i < parts.allDay.length && i < 2; i++) {
+      html += '<span>' + eventTitleHtml(parts.allDay[i]) + '</span>';
+    }
+    if (parts.allDay.length > 2) html += '<span>+' + (parts.allDay.length - 2) + '</span>';
+    return html + '</span></div>';
+  }
+
+  function renderTypeCurrentEvents(parts, now) {
+    var count = parts.current.length;
+    var html = '<div class="typeEyebrow">IN PROGRESS / ' + count + ' CURRENT BLOCKS</div>' +
+      '<div class="typeUnderline"></div>' +
+      '<div class="typeMultiEvents typeMultiCount' + Math.min(count, 4) + '">';
+    for (var i = 0; i < count; i++) {
+      var ev = parts.current[i];
+      html += '<div class="typeMultiEvent">' +
+        '<div class="typeMultiTop"><span class="typeMultiCountdown">' + escapeHtml(formatCountdown(Math.max(0, ev.end - now))) + '</span>' +
+        '<div class="typeMultiTitle">' + eventTitleHtml(ev) + '</div></div>' +
+        '<div class="typeMultiMeta"><span>TIME LEFT</span><span class="typeMultiEnd">ENDS ' + escapeHtml(formatTime(ev.end)) + '</span></div>' +
+        '<div class="typeMultiProgress">' + eventFillHtml(ev, eventProgressPct(ev, now)) + '</div>' +
+        '</div>';
+    }
+    return html + '</div>' + renderTypeAllDay(parts);
+  }
+
+  function renderTypeStatus(parts, now) {
+    if (parts.current.length > 1) return renderTypeCurrentEvents(parts, now);
+    var model = typeModel(parts, now);
+    var currentTitle = parts.current.length ? eventTitleHtml(parts.current[0]) : escapeHtml(model.title);
+    return '<div class="typeEyebrow">' + escapeHtml(model.label) + ' / CURRENT BLOCK</div>' +
+      '<div class="statusTitle ' + model.titleClass + '">' + currentTitle + '</div>' +
+      '<div class="typeUnderline"></div>' +
+      '<div class="typeCount"><div class="typeCountLeft"><span class="countValue">' + escapeHtml(model.count) + '</span><span class="countLabel">' + escapeHtml(model.countLabel) + '</span></div>' +
+      '<div class="typeCountRight"><span class="countLabel">' + escapeHtml(model.endLabel) + '</span><span class="countValue">' + escapeHtml(model.endValue) + '</span></div></div>' +
+      (parts.current.length ? '<div class="typeSingleProgress">' + eventFillHtml(parts.current[0], model.pct) + '</div>' : '') +
+      renderTypeAllDay(parts);
+  }
+
+  function rowTitleClass(title) {
+    if (title.length > 34) return 'rowTitleLong';
+    if (title.length > 24) return 'rowTitleMedium';
+    return '';
+  }
+
+  function typeAgendaRow(time, ev, className) {
+    var titleClassName = rowTitleClass(ev.title);
+    return '<div class="row ' + className + '"><div class="rowTime">' + escapeHtml(time) +
+      '</div><div class="rowTitle' + (titleClassName ? ' ' + titleClassName : '') + '">' + eventTitleHtml(ev) + '</div></div>';
+  }
+
+  function renderTypeAgenda(parts) {
+    var rows = '<div class="agendaHead">UP NEXT<span class="hint">NEXT 3</span></div>';
+    var count = 0;
+    for (var i = 0; i < parts.upcoming.length && count < TYPE_AGENDA_ROWS; i++) {
+      var ev = parts.upcoming[i];
+      rows += typeAgendaRow(formatRange(ev.start, ev.end), ev, i === 0 ? 'future next' : 'future');
+      count++;
+    }
+    if (!count) {
+      rows += '<div class="emptyAgenda">No events in the next 8 hours</div>';
+    } else if (parts.upcoming.length > count) {
+      rows += '<div class="moreRow">+' + (parts.upcoming.length - count) + ' later</div>';
+    }
     return rows;
   }
 
@@ -312,7 +640,11 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
       var width = Math.max(1, right - left);
       var top = 11 + ev._lane * 13;
       var cls = ev.start <= now && ev.end > now ? 'nowEvent' : 'futureEvent';
-      html += '<div class="eventBar ' + cls + '" style="left:' + left + '%;width:' + width + '%;top:' + top + 'px"></div>';
+      var sharedFill = calendarOwner(ev) === 'PM'
+        ? '<span class="ownerSharedSolid"></span><span class="ownerSharedHatch"></span>'
+        : '';
+      html += '<div class="eventBar ' + cls + ' ' + ownerClass(ev) +
+        '" style="left:' + left + '%;width:' + width + '%;top:' + top + 'px">' + sharedFill + '</div>';
     }
     var nowPct = ((now - windowStart) / span) * 100;
     html += '<div class="nowLine" style="left:' + nowPct + '%"></div></div>' +
@@ -327,8 +659,13 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
     var parts = splitEvents(events, now);
     setText('waid-time', formatTime(now));
     setText('waid-date', formatDate(now));
-    setHtml('waid-status', renderStatus(parts, now));
-    setHtml('waid-agenda', renderAgenda(parts));
+    if (displayMode === 'type') {
+      setHtml('waid-status', renderTypeStatus(parts, now));
+      setHtml('waid-agenda', renderTypeAgenda(parts));
+    } else {
+      setHtml('waid-status', renderClassicStatus(parts, now));
+      setHtml('waid-agenda', renderClassicAgenda(parts));
+    }
     setHtml('waid-timeline', renderTimeline(events, now));
     setHtml('waid-error', '');
   }
@@ -340,9 +677,10 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
       ok: true,
       now: new Date().getTime(),
       events: [
-        { title: 'Morning focus', start: base - 22 * 60000, end: base + 38 * 60000, allDay: false },
-        { title: 'Lunch', start: base + 90 * 60000, end: base + 150 * 60000, allDay: false },
-        { title: 'Errands', start: base + 180 * 60000, end: base + 240 * 60000, allDay: false }
+        { title: 'Morning focus', calendar: 'Phoebe', calendarId: 'phoebe', start: base - 22 * 60000, end: base + 38 * 60000, allDay: false },
+        { title: 'Lunch', calendar: 'Masumi', calendarId: 'masumi', start: base + 90 * 60000, end: base + 150 * 60000, allDay: false },
+        { title: 'Errands', calendar: 'Phoebe', calendarId: 'phoebe', start: base + 180 * 60000, end: base + 240 * 60000, allDay: false },
+        { title: 'Planning block', calendar: 'Masumi', calendarId: 'masumi', start: base + 300 * 60000, end: base + 330 * 60000, allDay: false }
       ]
     };
   }
@@ -364,6 +702,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
     if (typeof data.now === 'number') {
       serverOffset = data.now - new Date().getTime();
     }
+    lastData = data;
     render(data);
   };
 
@@ -380,7 +719,8 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
   function fetchData() {
     var exec = queryParam('exec');
     if (!exec) {
-      render(demoData());
+      lastData = demoData();
+      render(lastData);
       return;
     }
     if (pendingScript && pendingScript.parentNode) {
@@ -396,6 +736,17 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
     requestTimer = setTimeout(function () {
       showError('Calendar endpoint did not respond.');
     }, REQUEST_TIMEOUT_MS);
+  }
+
+  applyMode(queryParam('mode') || storedMode() || 'classic');
+  var modeButton = document.getElementById('waid-mode');
+  if (modeButton) {
+    modeButton.onclick = function () {
+      applyMode(displayMode === 'classic' ? 'type' : 'classic');
+      saveMode(displayMode);
+      if (lastData) render(lastData);
+      return false;
+    };
   }
 
   fetchData();

@@ -16,10 +16,11 @@ var CALENDAR_IDS = [
   // 'example@group.calendar.google.com',
 ];
 
-var CALENDAR_CACHE_SECONDS = 60;
+// Expire before the Kindle's 10-second request so that request gets a fresh snapshot.
+var CALENDAR_CACHE_SECONDS = 7;
 var EVENT_LOOKBACK_HOURS = 24;
 var EVENT_LOOKAHEAD_HOURS = 24;
-var CACHE_KEY = 'waid-kindle-events-v2';
+var CACHE_KEY = 'waid-kindle-events-v3';
 
 function doGet(e) {
   var params = e && e.parameter ? e.parameter : {};

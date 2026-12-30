@@ -74,8 +74,10 @@ unchanged into `dist` by Vite and will be published at
 It returns JSONP rather than HTML because Apps Script cannot serve
 unsanitized `text/html` through `ContentService`, while `HtmlService` wraps
 pages in a modern sandboxed shell that is a poor fit for the 2010-era
-Paperwhite browser. The endpoint caches calendar reads for 60 seconds; the
+Paperwhite browser. The endpoint caches calendar reads for 7 seconds; the
 Kindle page polls it every 10 seconds and updates the countdown client-side.
+The cache expires ahead of each poll so the next request fetches a fresh
+calendar snapshot.
 The launcher can also copy `kindle.html` onto the Kindle and open it as a
 local file, avoiding GitHub Pages TLS on the device; configuration can live
 in the URL fragment so the access key is not sent in the static-page HTTP

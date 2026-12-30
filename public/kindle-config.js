@@ -1,0 +1,1 @@
+window.WAID_PARAMS="";

@@ -76,6 +76,10 @@ unsanitized `text/html` through `ContentService`, while `HtmlService` wraps
 pages in a modern sandboxed shell that is a poor fit for the 2010-era
 Paperwhite browser. The endpoint caches calendar reads for 60 seconds; the
 Kindle page polls it every 10 seconds and updates the countdown client-side.
+The launcher can also copy `kindle.html` onto the Kindle and open it as a
+local file, avoiding GitHub Pages TLS on the device; configuration can live
+in the URL fragment so the access key is not sent in the static-page HTTP
+request.
 
 Manual deployment:
 
@@ -92,7 +96,7 @@ Manual deployment:
 5. Verify in a normal browser:
    `<web-app-url>?key=<ACCESS_KEY>&demo=1` should return JSON.
 6. Build the Kindle URL as:
-   `https://phoebejaffe.github.io/what-am-i-doing/kindle.html?exec=<url-encoded-web-app-url>&key=<ACCESS_KEY>`
+   `https://phoebejaffe.github.io/what-am-i-doing/kindle.html#exec=<url-encoded-web-app-url>&key=<ACCESS_KEY>`
    Add `&demo=1` while testing without real events.
 7. To use multiple calendars, open `<web-app-url>?key=<ACCESS_KEY>&list=1`,
    copy desired IDs into `CALENDAR_IDS`, save a new version, and redeploy.

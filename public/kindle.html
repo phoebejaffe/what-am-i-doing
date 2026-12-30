@@ -50,6 +50,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
   <div id="waid-timeline" class="timelineWrap"></div>
   <div id="waid-error"></div>
 </div>
+<script src="kindle-config.js"></script>
 <script>
 (function () {
   var POLL_MS = 10000;
@@ -61,16 +62,26 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
   var requestTimer = null;
   var pendingScript = null;
 
-  function queryParam(name) {
-    var query = window.location.search;
-    if (!query || query.length < 2) return '';
-    var parts = query.substring(1).split('&');
+  function findParam(text, name) {
+    if (!text || text.length < 2) return '';
+    var first = text.charAt(0);
+    if (first === '?' || first === '#') text = text.substring(1);
+    var parts = text.split('&');
     for (var i = 0; i < parts.length; i++) {
       var pair = parts[i].split('=');
       if (decodeURIComponent(pair[0]) === name) {
         return decodeURIComponent((pair[1] || '').replace(/\+/g, ' '));
       }
     }
+    return '';
+  }
+
+  function queryParam(name) {
+    var value = findParam(window.location.search, name);
+    if (value) return value;
+    value = findParam(window.location.hash, name);
+    if (value) return value;
+    if (window.WAID_PARAMS) return findParam(window.WAID_PARAMS, name);
     return '';
   }
 

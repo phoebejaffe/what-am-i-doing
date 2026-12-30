@@ -1,0 +1,357 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="90">
+<title>What Am I Doing?</title>
+<style>
+html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
+#waid-page{padding:22px 26px}
+.header{overflow:hidden;border-bottom:3px solid #000;padding-bottom:8px;font-size:23px;font-weight:bold}
+.header .date{float:right;color:#555;font-weight:normal}
+.status{padding:18px 0 12px;border-bottom:2px solid #999}
+.label{font-size:17px;letter-spacing:2px;color:#666}
+.allday{font-size:20px;margin-bottom:9px}
+.allday span{display:inline-block;border:2px solid #000;padding:2px 7px;margin:0 7px 4px 0}
+.title{font-size:46px;line-height:1.05;font-weight:bold;margin:9px 0 3px}
+.countdown{font-size:74px;line-height:1;font-weight:bold;letter-spacing:-2px}
+.subtitle{font-size:22px;color:#555;margin-top:7px}
+.overlap{font-size:19px;color:#444;margin-top:7px}
+.progress{height:24px;border:3px solid #000;margin-top:12px;background:#fff}
+.progress div{height:24px;background:#000}
+.agenda{padding:11px 0 7px;border-bottom:2px solid #999}
+.row{overflow:hidden;padding:4px 0;font-size:21px;line-height:1.12}
+.rowTime{float:left;width:100px;color:#555}
+.rowTitle{margin-left:108px;white-space:nowrap;overflow:hidden}
+.row.current{font-weight:bold}
+.row.current .rowTime{color:#000}
+.row.next{font-weight:bold}
+.row.allday{color:#444}
+.emptyAgenda{font-size:23px;color:#666;padding:10px 0}
+.timelineWrap{padding-top:9px}
+.timelineLabel{font-size:15px;color:#666;letter-spacing:1px}
+.timeline{position:relative;border:2px solid #000;margin-top:5px;background:#fff}
+.eventBar{position:absolute;height:10px}
+.futureEvent{background:#999}
+.nowEvent{background:#000}
+.nowLine{position:absolute;top:0;bottom:0;border-left:4px solid #000}
+.tick{position:absolute;top:0;bottom:0;border-left:1px solid #ddd}
+.timelineTimes{overflow:hidden;font-size:15px;color:#666;margin-top:3px}
+.timelineTimes span:last-child{float:right}
+.error{border:3px solid #000;padding:18px;margin-top:30px;font-size:24px;line-height:1.3}
+.small{font-size:16px;color:#666;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="waid-page">
+  <div class="header"><span id="waid-time">--:--</span><span class="date" id="waid-date">loading</span></div>
+  <div id="waid-status" class="status"><div class="title">Loading…</div></div>
+  <div id="waid-agenda" class="agenda"></div>
+  <div id="waid-timeline" class="timelineWrap"></div>
+  <div id="waid-error"></div>
+</div>
+<script>
+(function () {
+  var POLL_MS = 10000;
+  var REQUEST_TIMEOUT_MS = 18000;
+  var AGENDA_ROWS = 7;
+  var HOURS_BEFORE = 1;
+  var HOURS_AFTER = 3;
+  var serverOffset = 0;
+  var requestTimer = null;
+  var pendingScript = null;
+
+  function queryParam(name) {
+    var query = window.location.search;
+    if (!query || query.length < 2) return '';
+    var parts = query.substring(1).split('&');
+    for (var i = 0; i < parts.length; i++) {
+      var pair = parts[i].split('=');
+      if (decodeURIComponent(pair[0]) === name) {
+        return decodeURIComponent((pair[1] || '').replace(/\+/g, ' '));
+      }
+    }
+    return '';
+  }
+
+  function nowMs() {
+    return new Date().getTime() + serverOffset;
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function formatTime(ms) {
+    var d = new Date(ms);
+    var h = d.getHours();
+    var suffix = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    if (!h) h = 12;
+    return h + ':' + pad2(d.getMinutes()) + ' ' + suffix;
+  }
+
+  function formatDate(ms) {
+    var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var d = new Date(ms);
+    return days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate();
+  }
+
+  function formatDuration(ms) {
+    var minutes = Math.ceil(ms / 60000);
+    if (minutes <= 1) return '<1m';
+    if (minutes < 60) return minutes + 'm';
+    var hours = Math.floor(minutes / 60);
+    var rem = minutes % 60;
+    if (!rem) return hours + 'h';
+    return hours + 'h ' + rem + 'm';
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function setHtml(id, html) {
+    var el = document.getElementById(id);
+    if (el && el.innerHTML !== html) el.innerHTML = html;
+  }
+
+  function setText(id, text) {
+    var el = document.getElementById(id);
+    if (el && el.innerHTML !== escapeHtml(text)) el.innerHTML = escapeHtml(text);
+  }
+
+  function splitEvents(events, now) {
+    var current = [];
+    var upcoming = [];
+    var allDay = [];
+    for (var i = 0; i < events.length; i++) {
+      var ev = events[i];
+      if (ev.allDay && ev.start <= now && ev.end > now) {
+        allDay.push(ev);
+      } else if (!ev.allDay && ev.start <= now && ev.end > now) {
+        current.push(ev);
+      } else if (!ev.allDay && ev.start > now) {
+        upcoming.push(ev);
+      }
+    }
+    return { current: current, upcoming: upcoming, allDay: allDay };
+  }
+
+  function renderStatus(parts, now) {
+    var html = '';
+    var i;
+    if (parts.allDay.length) {
+      html += '<div class="allday">';
+      for (i = 0; i < parts.allDay.length && i < 2; i++) {
+        html += '<span>' + escapeHtml(parts.allDay[i].title) + '</span>';
+      }
+      html += '</div>';
+    }
+
+    if (parts.current.length) {
+      var ev = parts.current[0];
+      var remaining = Math.max(0, ev.end - now);
+      var total = Math.max(1, ev.end - ev.start);
+      var elapsed = Math.max(0, Math.min(total, now - ev.start));
+      var pct = Math.round((elapsed / total) * 100);
+      html += '<div class="label">NOW</div>' +
+        '<div class="title">' + escapeHtml(ev.title) + '</div>' +
+        '<div class="countdown">' + escapeHtml(formatDuration(remaining)) + '</div>' +
+        '<div class="subtitle">left · ends ' + escapeHtml(formatTime(ev.end)) + '</div>' +
+        '<div class="progress"><div style="width:' + pct + '%"></div></div>';
+      if (parts.current.length > 1) {
+        html += '<div class="overlap">also now: ';
+        for (i = 1; i < parts.current.length && i < 3; i++) {
+          if (i > 1) html += ', ';
+          html += escapeHtml(parts.current[i].title);
+        }
+        html += '</div>';
+      }
+    } else if (parts.upcoming.length) {
+      var next = parts.upcoming[0];
+      var until = Math.max(0, next.start - now);
+      html += '<div class="label">FREE</div>' +
+        '<div class="title">Free time</div>' +
+        '<div class="countdown">' + escapeHtml(formatDuration(until)) + '</div>' +
+        '<div class="subtitle">until ' + escapeHtml(next.title) + ' at ' + escapeHtml(formatTime(next.start)) + '</div>' +
+        '<div class="progress"><div style="width:0%"></div></div>';
+    } else {
+      html += '<div class="label">FREE</div>' +
+        '<div class="title">No upcoming events</div>' +
+        '<div class="countdown">—</div>' +
+        '<div class="subtitle">nothing scheduled in the next 24 hours</div>';
+    }
+    return html;
+  }
+
+  function agendaRow(time, text, className) {
+    return '<div class="row ' + className + '"><div class="rowTime">' + escapeHtml(time) +
+      '</div><div class="rowTitle">' + escapeHtml(text) + '</div></div>';
+  }
+
+  function renderAgenda(parts) {
+    var rows = '';
+    var count = 0;
+    var i, ev;
+    for (i = 0; i < parts.allDay.length && count < AGENDA_ROWS; i++) {
+      rows += agendaRow('all day', parts.allDay[i].title, 'allday');
+      count++;
+    }
+    for (i = 0; i < parts.current.length && count < AGENDA_ROWS; i++) {
+      ev = parts.current[i];
+      rows += agendaRow('now', ev.title + ' · ends ' + formatTime(ev.end), 'current');
+      count++;
+    }
+    for (i = 0; i < parts.upcoming.length && count < AGENDA_ROWS; i++) {
+      ev = parts.upcoming[i];
+      rows += agendaRow(formatTime(ev.start), ev.title + ' · ' + formatDuration(ev.end - ev.start), i === 0 ? 'next' : '');
+      count++;
+    }
+    if (!rows) rows = '<div class="emptyAgenda">No events in the next 24 hours</div>';
+    return rows;
+  }
+
+  function renderTimeline(events, now) {
+    var windowStart = now - HOURS_BEFORE * 3600000;
+    var windowEnd = now + HOURS_AFTER * 3600000;
+    var span = windowEnd - windowStart;
+    var visible = [];
+    var i, ev;
+    for (i = 0; i < events.length; i++) {
+      ev = events[i];
+      if (!ev.allDay && ev.end > windowStart && ev.start < windowEnd) visible.push(ev);
+    }
+
+    var lanes = [];
+    for (i = 0; i < visible.length; i++) {
+      ev = visible[i];
+      var lane = -1;
+      for (var j = 0; j < lanes.length; j++) {
+        if (lanes[j] <= ev.start) {
+          lane = j;
+          break;
+        }
+      }
+      if (lane === -1) {
+        lane = lanes.length;
+        lanes.push(0);
+      }
+      lanes[lane] = ev.end;
+      ev._lane = Math.min(lane, 2);
+    }
+
+    var laneCount = Math.min(Math.max(lanes.length, 1), 3);
+    var height = 22 + laneCount * 13;
+    var html = '<div class="timelineLabel">next hours</div><div class="timeline" style="height:' + height + 'px">';
+    for (var hour = 0; hour <= HOURS_BEFORE + HOURS_AFTER; hour++) {
+      var tickPct = (hour / (HOURS_BEFORE + HOURS_AFTER)) * 100;
+      html += '<div class="tick" style="left:' + tickPct + '%"></div>';
+    }
+    for (i = 0; i < visible.length; i++) {
+      ev = visible[i];
+      var left = Math.max(0, ((ev.start - windowStart) / span) * 100);
+      var right = Math.min(100, ((ev.end - windowStart) / span) * 100);
+      var width = Math.max(1, right - left);
+      var top = 11 + ev._lane * 13;
+      var cls = ev.start <= now && ev.end > now ? 'nowEvent' : 'futureEvent';
+      html += '<div class="eventBar ' + cls + '" style="left:' + left + '%;width:' + width + '%;top:' + top + 'px"></div>';
+    }
+    var nowPct = ((now - windowStart) / span) * 100;
+    html += '<div class="nowLine" style="left:' + nowPct + '%"></div></div>' +
+      '<div class="timelineTimes"><span>' + escapeHtml(formatTime(windowStart)) + '</span><span>' +
+      escapeHtml(formatTime(windowEnd)) + '</span></div>';
+    return html;
+  }
+
+  function render(data) {
+    var now = nowMs();
+    var events = data.events || [];
+    var parts = splitEvents(events, now);
+    setText('waid-time', formatTime(now));
+    setText('waid-date', formatDate(now));
+    setHtml('waid-status', renderStatus(parts, now));
+    setHtml('waid-agenda', renderAgenda(parts));
+    setHtml('waid-timeline', renderTimeline(events, now));
+    setHtml('waid-error', '');
+  }
+
+  function demoData() {
+    var base = nowMs();
+    base = Math.floor(base / 60000) * 60000;
+    return {
+      ok: true,
+      now: new Date().getTime(),
+      events: [
+        { title: 'Morning focus', start: base - 22 * 60000, end: base + 38 * 60000, allDay: false },
+        { title: 'Lunch', start: base + 90 * 60000, end: base + 150 * 60000, allDay: false },
+        { title: 'Errands', start: base + 180 * 60000, end: base + 240 * 60000, allDay: false }
+      ]
+    };
+  }
+
+  function showError(message) {
+    setHtml('waid-error', '<div class="error">' + escapeHtml(message) +
+      '<div class="small">Retrying automatically.</div></div>');
+  }
+
+  window.waidKindleCallback = function (data) {
+    if (requestTimer) {
+      clearTimeout(requestTimer);
+      requestTimer = null;
+    }
+    if (!data || !data.ok) {
+      showError(data && data.error ? data.error : 'Calendar endpoint returned an error.');
+      return;
+    }
+    if (typeof data.now === 'number') {
+      serverOffset = data.now - new Date().getTime();
+    }
+    render(data);
+  };
+
+  function endpointUrl() {
+    var exec = queryParam('exec');
+    var key = queryParam('key');
+    var demo = queryParam('demo');
+    var glue = exec.indexOf('?') === -1 ? '?' : '&';
+    return exec + glue + 'key=' + encodeURIComponent(key) +
+      '&callback=waidKindleCallback&r=' + new Date().getTime() +
+      (demo === '1' ? '&demo=1' : '');
+  }
+
+  function fetchData() {
+    var exec = queryParam('exec');
+    if (!exec) {
+      render(demoData());
+      return;
+    }
+    if (pendingScript && pendingScript.parentNode) {
+      pendingScript.parentNode.removeChild(pendingScript);
+    }
+    var script = document.createElement('script');
+    script.src = endpointUrl();
+    script.type = 'text/javascript';
+    pendingScript = script;
+    var head = document.getElementsByTagName('head')[0];
+    head.appendChild(script);
+    if (requestTimer) clearTimeout(requestTimer);
+    requestTimer = setTimeout(function () {
+      showError('Calendar endpoint did not respond.');
+    }, REQUEST_TIMEOUT_MS);
+  }
+
+  fetchData();
+  setInterval(function () {
+    fetchData();
+  }, POLL_MS);
+}());
+</script>
+</body>
+</html>

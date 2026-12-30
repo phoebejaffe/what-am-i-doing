@@ -63,6 +63,43 @@ visiting or reloading the app can silently refresh instead of signing in
 again. The stored refresh token is a deliberate tradeoff for this personal
 app; the requested scopes are read-only.
 
+## Kindle Paperwhite 1 display (Google Apps Script)
+
+`public/kindle.html` is a deliberately old-fashioned Kindle page: no React,
+framework, modules, `fetch`, promises, SVG, flexbox, or grid. It is copied
+unchanged into `dist` by Vite and will be published at
+`/what-am-i-doing/kindle.html` on the next GitHub Pages deployment.
+
+`apps-script/Code.gs` is the companion read-only Google Calendar endpoint.
+It returns JSONP rather than HTML because Apps Script cannot serve
+unsanitized `text/html` through `ContentService`, while `HtmlService` wraps
+pages in a modern sandboxed shell that is a poor fit for the 2010-era
+Paperwhite browser. The endpoint caches calendar reads for 60 seconds; the
+Kindle page polls it every 10 seconds and updates the countdown client-side.
+
+Manual deployment:
+
+1. Commit and push this repository so `kindle.html` reaches GitHub Pages.
+2. Open <https://script.google.com/home/projects/create> while signed in to
+   the Google account whose calendar should be displayed.
+3. Replace the editor contents with `apps-script/Code.gs`. In project
+   settings, enable **Show appsscript.json**, then replace that manifest with
+   `apps-script/appsscript.json`; this keeps the authorization read-only.
+4. Set `ACCESS_KEY` to a long random alphanumeric string. Deploy as a web
+   app. Execute as **Me**; access **Anyone**. Authorize Calendar access.
+   “Anyone” means no Google login; the random key is the access control.
+   Anyone with the complete URL can read the agenda, so treat it as a secret.
+5. Verify in a normal browser:
+   `<web-app-url>?key=<ACCESS_KEY>&demo=1` should return JSON.
+6. Build the Kindle URL as:
+   `https://phoebejaffe.github.io/what-am-i-doing/kindle.html?exec=<url-encoded-web-app-url>&key=<ACCESS_KEY>`
+   Add `&demo=1` while testing without real events.
+7. To use multiple calendars, open `<web-app-url>?key=<ACCESS_KEY>&list=1`,
+   copy desired IDs into `CALENDAR_IDS`, save a new version, and redeploy.
+
+The endpoint defaults to the primary calendar. The page is designed for the
+PW1's roughly 758×1024 portrait display and ES5-era WebKit engine.
+
 ## Data flow
 
 - `calendarList.list` → calendar picker (selection persists in

@@ -94,20 +94,38 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
     return n < 10 ? '0' + n : String(n);
   }
 
+  // Display everything in US Pacific time regardless of the Kindle's own
+  // timezone. PST is UTC-8; PDT (second Sunday of March 2:00 AM through
+  // first Sunday of November 2:00 AM, local) is UTC-7.
+  function pacificOffsetMinutes(ms) {
+    var year = new Date(ms).getUTCFullYear();
+    function nthSundayDate(month, n) {
+      var firstDay = new Date(Date.UTC(year, month, 1)).getUTCDay();
+      return 1 + ((7 - firstDay) % 7) + (n - 1) * 7;
+    }
+    var dstStart = Date.UTC(year, 2, nthSundayDate(2, 2), 10, 0, 0);
+    var dstEnd = Date.UTC(year, 10, nthSundayDate(10, 1), 9, 0, 0);
+    return ms >= dstStart && ms < dstEnd ? -420 : -480;
+  }
+
+  function pacificDate(ms) {
+    return new Date(ms + pacificOffsetMinutes(ms) * 60000);
+  }
+
   function formatTime(ms) {
-    var d = new Date(ms);
-    var h = d.getHours();
+    var d = pacificDate(ms);
+    var h = d.getUTCHours();
     var suffix = h >= 12 ? 'PM' : 'AM';
     h = h % 12;
     if (!h) h = 12;
-    return h + ':' + pad2(d.getMinutes()) + ' ' + suffix;
+    return h + ':' + pad2(d.getUTCMinutes()) + ' ' + suffix;
   }
 
   function formatDate(ms) {
     var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    var d = new Date(ms);
-    return days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate();
+    var d = pacificDate(ms);
+    return days[d.getUTCDay()] + ', ' + months[d.getUTCMonth()] + ' ' + d.getUTCDate();
   }
 
   function formatCountdown(ms) {
@@ -120,12 +138,12 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font-family:sans-serif}
   }
 
   function formatCompactTime(ms) {
-    var d = new Date(ms);
-    var h = d.getHours();
+    var d = pacificDate(ms);
+    var h = d.getUTCHours();
     var suffix = h >= 12 ? 'p' : 'a';
     h = h % 12;
     if (!h) h = 12;
-    return h + ':' + pad2(d.getMinutes()) + suffix;
+    return h + ':' + pad2(d.getUTCMinutes()) + suffix;
   }
 
   function formatRange(start, end) {

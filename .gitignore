@@ -2,3 +2,5 @@ node_modules
 dist
 .env
 *.local
+services/calendar-sync/env.yaml
+services/calendar-sync/secrets/

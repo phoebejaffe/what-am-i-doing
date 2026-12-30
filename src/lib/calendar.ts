@@ -3,6 +3,11 @@
 import { AuthError } from './google'
 
 const API = 'https://www.googleapis.com/calendar/v3'
+const SYNC_API =
+  (import.meta.env.VITE_CALENDAR_SYNC_URL as string | undefined)?.replace(
+    /\/+$/,
+    '',
+  ) ?? ''
 
 export type CalendarInfo = {
   id: string
@@ -47,6 +52,45 @@ type EventsResponse = {
   }[]
 }
 
+type SyncCalendarResponse = {
+  ok: boolean
+  calendars?: CalendarInfo[]
+  error?: string
+}
+
+type SyncEventsResponse = {
+  ok: boolean
+  events?: {
+    id: string
+    calendarId: string
+    calendarIds?: string[]
+    title: string
+    start: number
+    end: number
+    allDay: boolean
+    rsvp?: 'declined' | 'tentative' | null
+  }[]
+  error?: string
+}
+
+async function syncApi<T>(token: string, path: string): Promise<T> {
+  const res = await fetch(`${SYNC_API}${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  const payload = (await res.json().catch(() => ({}))) as T & {
+    error?: string
+  }
+  if (res.status === 401 || res.status === 403) {
+    const message = payload.error || `Calendar sync API ${res.status}`
+    if (res.status === 401) throw new AuthError(message)
+    throw new Error(message)
+  }
+  if (!res.ok) {
+    throw new Error(payload.error || `Calendar sync API ${res.status}`)
+  }
+  return payload
+}
+
 async function api<T>(
   token: string,
   path: string,
@@ -64,6 +108,10 @@ async function api<T>(
 }
 
 export async function listCalendars(token: string): Promise<CalendarInfo[]> {
+  if (SYNC_API) {
+    const response = await syncApi<SyncCalendarResponse>(token, '/v1/calendars')
+    return response.calendars ?? []
+  }
   const resp = await api<CalendarListResponse>(token, '/users/me/calendarList', {
     maxResults: '250',
     minAccessRole: 'reader',
@@ -107,6 +155,16 @@ function toCalEvent(
   }
 }
 
+function dedupeEvents(events: CalEvent[]): CalEvent[] {
+  const seen = new Set<string>()
+  return events.filter((event) => {
+    const key = JSON.stringify([event.title, event.start, event.end])
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 /**
  * Timed + all-day events intersecting [now's local day, +48h). The fetch
  * window spills a day past "today" so the bottom bar's now+3h edge has data
@@ -118,6 +176,33 @@ export async function fetchEvents(
   calendars: CalendarInfo[],
   now: number,
 ): Promise<CalEvent[]> {
+  if (SYNC_API) {
+    const selectedById = new Map(calendars.map((calendar) => [calendar.id, calendar]))
+    const response = await syncApi<SyncEventsResponse>(token, '/v1/events')
+    const events = (response.events ?? [])
+      .map((event) => {
+        const selectedCalendarId = (
+          event.calendarIds?.length ? event.calendarIds : [event.calendarId]
+        ).find((calendarId) => selectedById.has(calendarId))
+        if (!selectedCalendarId) return null
+        const calendar = selectedById.get(selectedCalendarId)!
+        return {
+          key: `${calendar.id}:${event.id}`,
+          calendarId: calendar.id,
+          title: event.title,
+          start: event.start,
+          end: event.end,
+          color: calendar.color,
+          allDay: event.allDay,
+          rsvp: event.rsvp ?? null,
+        }
+      })
+      .filter((event): event is CalEvent => event !== null)
+    return dedupeEvents(events).sort(
+      (a, b) => a.start - b.start || a.end - b.end,
+    )
+  }
+
   const dayStart = new Date(now)
   dayStart.setHours(0, 0, 0, 0)
   const timeMin = dayStart.toISOString()
@@ -140,5 +225,7 @@ export async function fetchEvents(
         .filter((e): e is CalEvent => e !== null)
     }),
   )
-  return lists.flat().sort((a, b) => a.start - b.start || a.end - b.end)
+  return dedupeEvents(lists.flat()).sort(
+    (a, b) => a.start - b.start || a.end - b.end,
+  )
 }

@@ -20,7 +20,7 @@ var CALENDAR_IDS = [
 var CALENDAR_CACHE_SECONDS = 7;
 var EVENT_LOOKBACK_HOURS = 24;
 var EVENT_LOOKAHEAD_HOURS = 24;
-var CACHE_KEY = 'waid-kindle-events-v3';
+var CACHE_KEY = 'waid-kindle-events-v5';
 
 function doGet(e) {
   var params = e && e.parameter ? e.parameter : {};
@@ -111,6 +111,7 @@ function getEventsSnapshot_(now) {
       events.push({
         title: item.getTitle() || '(no title)',
         calendar: calendarName,
+        calendarId: calendar.getId(),
         start: itemStart,
         end: itemEnd,
         allDay: item.isAllDayEvent()
@@ -118,6 +119,7 @@ function getEventsSnapshot_(now) {
     }
   }
 
+  events = dedupeEvents_(events);
   events.sort(function(a, b) {
     return a.start - b.start || a.end - b.end;
   });
@@ -126,6 +128,50 @@ function getEventsSnapshot_(now) {
   if (events.length > 100) events = events.slice(0, 100);
   cache.put(CACHE_KEY, JSON.stringify(events), CALENDAR_CACHE_SECONDS);
   return events;
+}
+
+function appendUnique_(values, value) {
+  if (value && values.indexOf(value) === -1) values.push(value);
+}
+
+function collectCalendarValues_(event, pluralKey, singularKey) {
+  var values = [];
+  var plural = event[pluralKey];
+  if (plural) {
+    for (var i = 0; i < plural.length; i++) appendUnique_(values, plural[i]);
+  }
+  appendUnique_(values, event[singularKey]);
+  return values;
+}
+
+function mergeEventCalendars_(target, source) {
+  var ids = [];
+  var names = [];
+  var values = collectCalendarValues_(target, 'calendarIds', 'calendarId')
+    .concat(collectCalendarValues_(source, 'calendarIds', 'calendarId'));
+  for (var i = 0; i < values.length; i++) appendUnique_(ids, values[i]);
+  values = collectCalendarValues_(target, 'calendars', 'calendar')
+    .concat(collectCalendarValues_(source, 'calendars', 'calendar'));
+  for (i = 0; i < values.length; i++) appendUnique_(names, values[i]);
+  target.calendarIds = ids;
+  target.calendars = names;
+}
+
+function dedupeEvents_(events) {
+  var seen = {};
+  var unique = [];
+  for (var i = 0; i < events.length; i++) {
+    var event = events[i];
+    var key = JSON.stringify([event.title, event.start, event.end]);
+    if (seen[key]) {
+      mergeEventCalendars_(seen[key], event);
+      continue;
+    }
+    mergeEventCalendars_(event, {});
+    seen[key] = event;
+    unique.push(event);
+  }
+  return unique;
 }
 
 function calendarList_() {
@@ -145,6 +191,7 @@ function demoEvents_(now) {
     {
       title: 'Morning focus',
       calendar: 'Demo',
+      calendarId: 'demo',
       start: t - 22 * 60000,
       end: t + 38 * 60000,
       allDay: false
@@ -152,6 +199,7 @@ function demoEvents_(now) {
     {
       title: 'Lunch',
       calendar: 'Demo',
+      calendarId: 'demo',
       start: t + 90 * 60000,
       end: t + 150 * 60000,
       allDay: false
@@ -159,6 +207,7 @@ function demoEvents_(now) {
     {
       title: 'Errands',
       calendar: 'Demo',
+      calendarId: 'demo',
       start: t + 180 * 60000,
       end: t + 240 * 60000,
       allDay: false

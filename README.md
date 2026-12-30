@@ -42,8 +42,11 @@ npm run dev            # http://localhost:3470
 ### Google OAuth
 
 Uses the same OAuth **Web application** client as Time Block (same GCP
-project `time-blocker-502417`), with its two read scopes:
+project `time-blocker-502417`), with `openid`, `email`, and read-only
+Calendar scopes:
 
+- `openid`
+- `email`
 - `https://www.googleapis.com/auth/calendar.events.readonly`
 - `https://www.googleapis.com/auth/calendar.calendarlist.readonly`
 
@@ -63,27 +66,41 @@ visiting or reloading the app can silently refresh instead of signing in
 again. The stored refresh token is a deliberate tradeoff for this personal
 app; the requested scopes are read-only.
 
-## Kindle Paperwhite 1 display (Google Apps Script)
+When `VITE_CALENDAR_SYNC_URL` is set, the web app sends its access token to
+the sync backend. The backend checks the OAuth audience, granted scopes, and
+allowed email before returning the shared snapshot. Existing sessions without
+`openid` and `email` are cleared so the user can grant those scopes once.
+
+## Calendar sync backend
+
+`services/calendar-sync` is the optional Cloud Run backend. Calendar
+`events.watch` notifications go to its HTTPS webhook. It waits five quiet
+seconds, advances per-calendar sync tokens, and refreshes affected event
+windows into Firestore. Cloud Tasks handles the delayed refresh; Cloud
+Scheduler runs reconciliation and channel renewal every six hours. Both the
+web app and the Kindle can read that snapshot without polling the Calendar API.
+
+The deploy guide is
+[`services/calendar-sync/README.md`](services/calendar-sync/README.md). The
+existing Apps Script endpoint remains available as a rollback path.
+
+## Kindle Paperwhite 1 display
 
 `public/kindle.html` is a deliberately old-fashioned Kindle page: no React,
 framework, modules, `fetch`, promises, SVG, flexbox, or grid. It is copied
 unchanged into `dist` by Vite and will be published at
 `/what-am-i-doing/kindle.html` on the next GitHub Pages deployment.
 
-`apps-script/Code.gs` is the companion read-only Google Calendar endpoint.
-It returns JSONP rather than HTML because Apps Script cannot serve
-unsanitized `text/html` through `ContentService`, while `HtmlService` wraps
-pages in a modern sandboxed shell that is a poor fit for the 2010-era
-Paperwhite browser. The endpoint caches calendar reads for 7 seconds; the
-Kindle page polls it every 10 seconds and updates the countdown client-side.
-The cache expires ahead of each poll so the next request fetches a fresh
-calendar snapshot.
+The Kindle page polls a JSONP endpoint every 10 seconds and updates the
+countdown client-side. With the sync backend, set `exec` to
+`<Cloud-Run-URL>/kindle/events`; without it, the legacy Apps Script endpoint
+still works. JSONP keeps the page compatible with the PW1's old browser.
 The launcher can also copy `kindle.html` onto the Kindle and open it as a
 local file, avoiding GitHub Pages TLS on the device; configuration can live
 in the URL fragment so the access key is not sent in the static-page HTTP
 request.
 
-Manual deployment:
+Legacy Apps Script setup, retained for rollback:
 
 1. Commit and push this repository so `kindle.html` reaches GitHub Pages.
 2. Open <https://script.google.com/home/projects/create> while signed in to
@@ -107,20 +124,25 @@ The endpoint defaults to the primary calendar. The page is designed for the
 PW1's roughly 758×1024 portrait display and ES5-era WebKit engine. It
 shows exact event ranges, countdowns with seconds, future events up to
 eight hours ahead, and a 90-minute timeline (30 minutes back, 60 ahead)
-aligned to quarter-hour boundaries. Live data updates every 10 seconds
-without reloading the page.
+aligned to quarter-hour boundaries. A top-right control switches between the
+classic layout and the large-type layout; the choice persists on the device.
+Live data updates every 10 seconds without
+reloading the page. Events with identical titles and exact start/end
+times appear once, including duplicates across selected calendars. The page
+marks events `P:` for Phoebe, `M:` for Masumi, and `PM:` when the merged
+event appears on both calendars.
 
 ## Data flow
 
-- `calendarList.list` → calendar picker (selection persists in
-  `localStorage` as `waid.calendars`; the auth session is
-  `waid.google-session`).
-- `events.list` per selected calendar over [today 00:00, +48h),
-  `singleEvents=true` to expand recurring events.
-- **Freshness:** repolled every 10s plus on window focus / visibility
-  return. True push (`events.watch`) needs a public HTTPS webhook — a
-  webhook-capable server this app doesn't have — so fast polling is the
-  compromise.
+- With the backend configured, the calendar picker reads its list from Cloud
+  Run. Without it, the browser reads `calendarList.list` directly. Selection
+  persists in `localStorage` as `waid.calendars`; the auth session is
+  `waid.google-session`.
+- With the backend configured, Calendar `events.list` calls happen after
+  push notifications and during six-hour reconciliation, not on every
+  display poll. Without it, the browser falls back to direct Calendar reads.
+- The web app checks its configured source every 10 seconds and on focus or
+  visibility return. Kindle keeps its 10-second JSONP poll.
 - Signing out keeps the saved calendar selection.
 
 ## Deploy (GitHub Pages)
@@ -129,9 +151,11 @@ Pushes to `main` build and publish to
 <https://phoebejaffe.github.io/what-am-i-doing/> via
 `.github/workflows/deploy.yml`. The workflow sets `VITE_BASE` to the repo
 path and injects `VITE_GOOGLE_CLIENT_ID` (public, not a secret), so no
-`.env` or secrets are needed in CI. For sign-in to work on the deployed
-site, `https://phoebejaffe.github.io` must be added under Authorized
-JavaScript origins on the OAuth client — same console step as localhost.
+`.env` or OAuth secrets are needed in CI. Set the GitHub Actions repository
+variable `CALENDAR_SYNC_URL` to the Cloud Run service URL so the published
+site uses the shared snapshot. For sign-in to work on the deployed site,
+`https://phoebejaffe.github.io` must be added under Authorized JavaScript
+origins on the OAuth client — same console step as localhost.
 
 ## Future improvements
 

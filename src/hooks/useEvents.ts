@@ -7,10 +7,8 @@ import {
 } from '../lib/calendar'
 import { AuthError } from '../lib/google'
 
-// Google Calendar push (events.watch) needs a public HTTPS webhook — a server
-// component this app deliberately avoids. A tight poll of the small day
-// window is the no-server equivalent: changes land within ~10s. Each request
-// is one events.list per calendar over a ≤2-day window, far under quota.
+// Poll the shared snapshot every 10 seconds when the sync backend is configured.
+// Without it, calendar.ts falls back to direct Calendar API reads.
 const REFRESH_MS = 10_000
 
 export function useCalendars(token: string | null, onAuthError: () => void) {
@@ -21,11 +19,15 @@ export function useCalendars(token: string | null, onAuthError: () => void) {
     if (!token) return
     let cancelled = false
     listCalendars(token)
-      .then((c) => !cancelled && setCalendars(c))
+      .then((c) => {
+        if (cancelled) return
+        setCalendars(c)
+        setError(null)
+      })
       .catch((e) => {
         if (cancelled) return
         if (e instanceof AuthError) onAuthError()
-        else setError('Could not load calendars.')
+        else setError(e instanceof Error ? e.message : 'Could not load calendars.')
       })
     return () => {
       cancelled = true
@@ -55,11 +57,15 @@ export function useEvents(
 
     const load = () => {
       fetchEvents(token, selected, Date.now())
-        .then((e) => !cancelled && setEvents(e))
+        .then((e) => {
+          if (cancelled) return
+          setEvents(e)
+          setError(null)
+        })
         .catch((e) => {
           if (cancelled) return
           if (e instanceof AuthError) onAuthError()
-          else setError('Could not load events.')
+          else setError(e instanceof Error ? e.message : 'Could not load events.')
         })
     }
 

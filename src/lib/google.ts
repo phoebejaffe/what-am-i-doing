@@ -1,9 +1,9 @@
 /// <reference types="google.accounts" />
 
-// Same GCP project + web client as Time Block — read-only granular scopes:
-// events.list/get and calendarList.list.
+// Same GCP project + web client as Time Block — identity plus read-only
+// granular Calendar scopes.
 export const SCOPES =
-  'https://www.googleapis.com/auth/calendar.events.readonly https://www.googleapis.com/auth/calendar.calendarlist.readonly'
+  'openid email https://www.googleapis.com/auth/calendar.events.readonly https://www.googleapis.com/auth/calendar.calendarlist.readonly'
 
 export type Session = {
   accessToken: string
@@ -31,6 +31,9 @@ type TokenPayload = {
 
 const SESSION_KEY = 'waid.google-session'
 const LEGACY_AUTHED_KEY = 'waid.signed-in'
+const SYNC_MODE = Boolean(
+  (import.meta.env.VITE_CALENDAR_SYNC_URL as string | undefined)?.trim(),
+)
 const AUTH_ENDPOINT_FALLBACK =
   'https://us-west1-time-blocker-502417.cloudfunctions.net/auth'
 const BOOT_REFRESH_TIMEOUT_MS = 45_000
@@ -78,6 +81,14 @@ function readStoredSession(): StoredSession | null {
   } catch {
     return null
   }
+}
+
+function hasSyncIdentityScopes(scope: string | undefined): boolean {
+  const granted = new Set((scope ?? '').split(/\s+/))
+  const emailGranted =
+    granted.has('email') ||
+    granted.has('https://www.googleapis.com/auth/userinfo.email')
+  return granted.has('openid') && emailGranted
 }
 
 export function hasStoredSession(): boolean {
@@ -298,6 +309,10 @@ export function refreshSession(kind: 'boot' | 'steady' = 'steady'): Promise<Sess
 export async function restoreSession(): Promise<Session | null> {
   const stored = readStoredSession()
   if (!stored) return null
+  if (SYNC_MODE && !hasSyncIdentityScopes(stored.scope)) {
+    clearStoredSession()
+    return null
+  }
   if (Date.now() < stored.expires_at - 30_000) {
     return toSession(stored)
   }
@@ -317,7 +332,7 @@ export async function signInWithGoogle(): Promise<Session> {
   if (!payload.refresh_token) {
     throw new AuthError('Google did not return a refresh token')
   }
-  return persistTokenPayload(payload)
+  return persistTokenPayload({ ...payload, scope: payload.scope ?? SCOPES })
 }
 
 export function signOutFromGoogle(): void {

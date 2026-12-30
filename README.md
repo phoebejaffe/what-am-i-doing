@@ -104,7 +104,9 @@ Manual deployment:
 The endpoint defaults to the primary calendar. The page is designed for the
 PW1's roughly 758×1024 portrait display and ES5-era WebKit engine. It
 shows exact event ranges, countdowns with seconds, future events up to
-eight hours ahead, and a 90-minute timeline (30 minutes back, 60 ahead).
+eight hours ahead, and a 90-minute timeline (30 minutes back, 60 ahead)
+aligned to quarter-hour boundaries. Live data updates every 10 seconds
+without reloading the page.
 
 ## Data flow
 

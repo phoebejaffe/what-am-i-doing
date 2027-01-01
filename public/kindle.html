@@ -200,7 +200,7 @@ window.onerror = function (message, source, line) {
 <script>
 (function () {
   var POLL_MS = 10000;
-  var WAID_PAGE_VERSION = 'v2027-01-01f';
+  var WAID_PAGE_VERSION = 'v2027-01-01g';
   var REQUEST_TIMEOUT_MS = 18000;
   var CLASSIC_AGENDA_ROWS = 7;
   var TIMELINE_MINUTES_BEFORE = 30;
@@ -696,7 +696,8 @@ window.onerror = function (message, source, line) {
   }
   applyDark();
 
-  setText('waid-version', WAID_PAGE_VERSION);
+  var diag = WAID_PAGE_VERSION + ' ih' + window.innerHeight + ' sh' + screen.height + ' sw' + screen.width;
+  setText('waid-version', diag);
   fetchData();
   setInterval(function () {
     fetchData();

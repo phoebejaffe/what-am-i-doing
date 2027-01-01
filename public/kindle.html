@@ -93,6 +93,7 @@ body{width:100%;max-width:758px;height:100%;overflow:hidden}
 .timelineTickLabel{position:absolute;top:0;width:60px;margin-left:-30px;text-align:center;white-space:nowrap}
 .timelineTickLabel.first{margin-left:0;text-align:left}
 .timelineTickLabel.last{margin-left:-60px;text-align:right}
+.versionTag{position:fixed;left:12px;bottom:0;font-size:11px;line-height:11px;color:#999;z-index:6;background:#fff}
 </style>
 </head>
 <body class="mode-classic">
@@ -103,6 +104,7 @@ body{width:100%;max-width:758px;height:100%;overflow:hidden}
   <div id="waid-agenda" class="agenda"></div>
   <div id="waid-timeline" class="timelineWrap"></div>
   <div id="waid-error"></div>
+  <div class="versionTag">v2027-01-01a</div>
 </div>
 <script>
 function waidSafeResourcePath(value) {

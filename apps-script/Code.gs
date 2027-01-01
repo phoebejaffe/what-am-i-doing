@@ -1,13 +1,12 @@
 /**
- * Kindle-optimized Google Calendar JSONP endpoint.
+ * Kindle-compatible JSONP endpoint.
  *
  * Google Apps Script cannot serve unsanitized text/html through
  * ContentService, and HtmlService wraps output in a modern sandboxed shell.
- * For the first-generation Paperwhite we therefore serve only compact JSONP;
- * public/kindle.html in the GitHub Pages site performs simple ES5 rendering.
+ * For the first-generation Paperwhite this script serves JSONP. When
+ * CLOUD_RUN_URL is configured, it relays the shared Firestore snapshot.
+ * Without that property, it falls back to direct Calendar reads.
  */
-
-var ACCESS_KEY = 'CHANGE_ME_LONG_RANDOM_STRING';
 
 // Empty means the default calendar. Use ?key=...&list=1 after deployment to
 // see calendar names/ids, then paste ids here for a multi-calendar display.
@@ -16,43 +15,157 @@ var CALENDAR_IDS = [
   // 'example@group.calendar.google.com',
 ];
 
-// Expire before the Kindle's 10-second request so that request gets a fresh snapshot.
+// The legacy direct-Calendar fallback expires before the Kindle's 10-second
+// poll so each request gets a fresh result.
 var CALENDAR_CACHE_SECONDS = 7;
 var EVENT_LOOKBACK_HOURS = 24;
 var EVENT_LOOKAHEAD_HOURS = 24;
 var CACHE_KEY = 'waid-kindle-events-v5';
+var CLOUD_RUN_CACHE_KEY = 'waid-cloud-run-snapshot-v1';
+var PAYLOAD_CACHE_KEY = 'waid-kindle-payload-v1';
+var PAYLOAD_CACHE_SECONDS = 60;
+var PAYLOAD_URL = 'https://phoebejaffe.github.io/what-am-i-doing/kindle-payload.js';
 
 function doGet(e) {
   var params = e && e.parameter ? e.parameter : {};
+  var accessKey = scriptProperty_('KINDLE_ACCESS_KEY');
 
-  if (!ACCESS_KEY || ACCESS_KEY === 'CHANGE_ME_LONG_RANDOM_STRING') {
+  if (!accessKey) {
     return outputObject_({
       ok: false,
-      error: 'Kindle display is not configured. Set ACCESS_KEY, save a version, and redeploy.'
+      error: 'Kindle display is not configured.'
     }, params);
   }
-  if (params.key !== ACCESS_KEY) {
+  if (params.key !== accessKey) {
     return outputObject_({ ok: false, error: 'Missing or incorrect access key.' }, params);
   }
 
+  var usingCloudRun = false;
   try {
+    if (params.waidPage === '1') {
+      var payloadText;
+      try {
+        payloadText = kindlePayloadText_();
+      } catch (payloadError) {
+        Logger.log('WAID_PAYLOAD_FAILURE ' + relayErrorCode_(payloadError));
+        payloadText = 'setTimeout(function(){window.location.reload()},60000);';
+      }
+      return outputJsText_(payloadText);
+    }
+
     if (params.list === '1') {
       return outputObject_({ ok: true, now: new Date().getTime(), calendars: calendarList_() }, params);
     }
 
     var now = new Date();
-    var events = params.demo === '1' ? demoEvents_(now) : getEventsSnapshot_(now);
+    if (params.demo === '1') {
+      return outputObject_({
+        ok: true,
+        now: now.getTime(),
+        cacheSeconds: CALENDAR_CACHE_SECONDS,
+        events: demoEvents_(now)
+      }, params);
+    }
+
+    var cloudRunUrl = scriptProperty_('CLOUD_RUN_URL');
+    if (cloudRunUrl) {
+      usingCloudRun = true;
+      return outputObject_(cloudRunSnapshot_(cloudRunUrl, accessKey), params);
+    }
+
     return outputObject_({
       ok: true,
       now: now.getTime(),
       cacheSeconds: CALENDAR_CACHE_SECONDS,
-      events: events
+      events: getEventsSnapshot_(now)
     }, params);
   } catch (err) {
+    if (usingCloudRun) {
+      Logger.log('WAID_RELAY_FAILURE ' + relayErrorCode_(err));
+    }
     return outputObject_({
       ok: false,
-      error: String(err && err.message ? err.message : err)
+      error: usingCloudRun
+        ? 'Calendar snapshot is temporarily unavailable.'
+        : String(err && err.message ? err.message : err)
     }, params);
+  }
+}
+
+function diagnoseCloudRunRelay() {
+  ScriptApp.requireScopes(ScriptApp.AuthMode.FULL, [
+    'https://www.googleapis.com/auth/script.external_request'
+  ]);
+  try {
+    CacheService.getScriptCache().remove(CLOUD_RUN_CACHE_KEY);
+    var snapshot = fetchCloudRunSnapshot_(
+      scriptProperty_('CLOUD_RUN_URL'),
+      scriptProperty_('KINDLE_ACCESS_KEY')
+    );
+    var result = 'PASS status=200 events=' + snapshot.events.length;
+    Logger.log('WAID_RELAY_DIAGNOSTIC ' + result);
+    return result;
+  } catch (err) {
+    var result = 'FAIL ' + relayErrorCode_(err);
+    Logger.log('WAID_RELAY_DIAGNOSTIC ' + result);
+    return result;
+  }
+}
+
+function relayError_(code) {
+  var error = new Error(code);
+  error.waidCode = code;
+  return error;
+}
+
+function relayErrorCode_(error) {
+  if (error && /^[a-z0-9_]+$/.test(String(error.waidCode || ''))) {
+    return String(error.waidCode);
+  }
+  var message = String(error && error.message ? error.message : error);
+  return /authorization|permission|scope/i.test(message)
+    ? 'external_request_not_authorized'
+    : 'relay_unclassified';
+}
+
+function scriptProperty_(name) {
+  return String(PropertiesService.getScriptProperties().getProperty(name) || '');
+}
+
+function outputJsText_(text) {
+  return ContentService.createTextOutput(text)
+    .setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
+
+function kindlePayloadText_() {
+  var cache = CacheService.getScriptCache();
+  var cached = cache.get(PAYLOAD_CACHE_KEY);
+  if (cached) return cached;
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(8000);
+  } catch (err) {
+    throw relayError_('cache_lock_timeout');
+  }
+  try {
+    cached = cache.get(PAYLOAD_CACHE_KEY);
+    if (cached) return cached;
+
+    var response = UrlFetchApp.fetch(PAYLOAD_URL, { muteHttpExceptions: true });
+    var status = response.getResponseCode();
+    if (status !== 200) {
+      throw relayError_('payload_upstream_' + status);
+    }
+    var text = response.getContentText();
+    try {
+      cache.put(PAYLOAD_CACHE_KEY, text, PAYLOAD_CACHE_SECONDS);
+    } catch (ignored) {
+      // Cache size limits should not prevent payload delivery.
+    }
+    return text;
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -65,6 +178,148 @@ function outputObject_(object, params) {
   }
   return ContentService.createTextOutput(json)
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function cloudRunSnapshot_(baseUrl, accessKey) {
+  var cache;
+  try {
+    cache = CacheService.getScriptCache();
+  } catch (err) {
+    throw relayError_('cache_unavailable');
+  }
+  var snapshot = readCloudRunCache_(cache);
+  if (snapshot) return withFreshNow_(snapshot);
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(8000);
+  } catch (err) {
+    throw relayError_('cache_lock_timeout');
+  }
+  try {
+    snapshot = readCloudRunCache_(cache);
+    if (snapshot) return withFreshNow_(snapshot);
+
+    snapshot = fetchCloudRunSnapshot_(baseUrl, accessKey);
+    try {
+      cache.put(
+        CLOUD_RUN_CACHE_KEY,
+        JSON.stringify(snapshot),
+        snapshotPollSeconds_()
+      );
+    } catch (ignored) {
+      // Cache size limits should not prevent the Kindle from getting events.
+    }
+    return withFreshNow_(snapshot);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function cloudRunResponseText_(response) {
+  var body = response.getContentText();
+  if (body.indexOf('waidRelayCallback(') === 0) return body;
+
+  var headers = response.getHeaders();
+  var contentEncoding = '';
+  for (var name in headers) {
+    if (name.toLowerCase() === 'content-encoding') {
+      contentEncoding = String(headers[name]);
+      break;
+    }
+  }
+  if (/\bgzip\b/i.test(contentEncoding)) {
+    try {
+      return Utilities.ungzip(response.getBlob()).getDataAsString();
+    } catch (err) {
+      throw relayError_('cloud_run_gzip_decode_failed');
+    }
+  }
+  return body;
+}
+
+function readCloudRunCache_(cache) {
+  var cached = cache.get(CLOUD_RUN_CACHE_KEY);
+  if (!cached) return null;
+  try {
+    var snapshot = JSON.parse(cached);
+    if (snapshot && snapshot.ok === true &&
+        typeof snapshot.now === 'number' && Array.isArray(snapshot.events)) {
+      return snapshot;
+    }
+  } catch (ignored) {
+    // Discard malformed cache data and refresh it from Cloud Run.
+  }
+  cache.remove(CLOUD_RUN_CACHE_KEY);
+  return null;
+}
+
+function withFreshNow_(snapshot) {
+  snapshot.now = new Date().getTime();
+  return snapshot;
+}
+
+function snapshotPollSeconds_() {
+  var pacificTime = Number(
+    Utilities.formatDate(new Date(), 'America/Los_Angeles', 'HHmm')
+  );
+  return pacificTime >= 100 && pacificTime < 600 ? 60 : 30;
+}
+
+function fetchCloudRunSnapshot_(baseUrl, accessKey) {
+  baseUrl = String(baseUrl).replace(/\/+$/, '');
+  var legacyRunAppUrl = /^https:\/\/[A-Za-z0-9-]+\.a\.run\.app$/.test(baseUrl);
+  var regionalRunAppUrl =
+    /^https:\/\/[A-Za-z0-9-]+\.[A-Za-z0-9-]+\.run\.app$/.test(baseUrl);
+  if (!legacyRunAppUrl && !regionalRunAppUrl) {
+    throw relayError_('cloud_run_url_invalid');
+  }
+
+  var response;
+  try {
+    response = UrlFetchApp.fetch(
+      baseUrl + '/kindle/events?callback=waidRelayCallback',
+      {
+        method: 'get',
+        headers: {
+          'X-Kindle-Access-Key': accessKey,
+          'Accept-Encoding': 'gzip'
+        },
+        muteHttpExceptions: true,
+        followRedirects: false,
+        validateHttpsCertificates: true
+      },
+    );
+  } catch (err) {
+    var message = String(err && err.message ? err.message : err);
+    throw relayError_(
+      /authorization|permission|scope/i.test(message)
+        ? 'external_request_not_authorized'
+        : 'urlfetch_failed'
+    );
+  }
+  var status = response.getResponseCode();
+  if (status !== 200) {
+    throw relayError_('upstream_http_' + status);
+  }
+
+  var body = cloudRunResponseText_(response);
+  var match = /^waidRelayCallback\(([\s\S]*)\);$/.exec(body);
+  if (!match) {
+    throw relayError_('cloud_run_response_not_jsonp');
+  }
+
+  var snapshot;
+  try {
+    snapshot = JSON.parse(match[1]);
+  } catch (err) {
+    throw relayError_('cloud_run_invalid_json');
+  }
+  if (!snapshot || snapshot.ok !== true ||
+      typeof snapshot.now !== 'number' || !Array.isArray(snapshot.events)) {
+    throw relayError_('cloud_run_invalid_snapshot');
+  }
+  return snapshot;
 }
 
 function selectedCalendars_() {

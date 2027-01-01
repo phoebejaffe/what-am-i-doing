@@ -154,7 +154,7 @@ window.onerror = function (message, source, line) {
 <script>
 (function () {
   var POLL_MS = 10000;
-  var WAID_PAGE_VERSION = 'v2027-01-01b';
+  var WAID_PAGE_VERSION = 'v2027-01-01c';
   var REQUEST_TIMEOUT_MS = 18000;
   var CLASSIC_AGENDA_ROWS = 7;
   var TIMELINE_MINUTES_BEFORE = 30;
@@ -576,8 +576,18 @@ window.onerror = function (message, source, line) {
     render(data);
   };
 
-  function endpointUrl() {
+  function execEndpoint() {
     var exec = queryParam('exec');
+    if (!exec && window.location &&
+        String(window.location.protocol).indexOf('http') === 0) {
+      exec = String(window.location.protocol) + '//' +
+        String(window.location.host) + '/kindle/events';
+    }
+    return exec;
+  }
+
+  function endpointUrl() {
+    var exec = execEndpoint();
     var key = queryParam('key');
     var demo = queryParam('demo');
     var glue = exec.indexOf('?') === -1 ? '?' : '&';
@@ -587,7 +597,7 @@ window.onerror = function (message, source, line) {
   }
 
   function fetchData() {
-    var exec = queryParam('exec');
+    var exec = execEndpoint();
     if (!exec) {
       lastData = demoData();
       render(lastData);

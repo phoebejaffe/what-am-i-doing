@@ -104,7 +104,7 @@ body{width:100%;max-width:758px;height:100%;overflow:hidden}
   <div id="waid-agenda" class="agenda"></div>
   <div id="waid-timeline" class="timelineWrap"></div>
   <div id="waid-error"></div>
-  <div class="versionTag">v2027-01-01a</div>
+  <div class="versionTag" id="waid-version"></div>
 </div>
 <script>
 function waidSafeResourcePath(value) {
@@ -154,6 +154,7 @@ window.onerror = function (message, source, line) {
 <script>
 (function () {
   var POLL_MS = 10000;
+  var WAID_PAGE_VERSION = 'v2027-01-01b';
   var REQUEST_TIMEOUT_MS = 18000;
   var CLASSIC_AGENDA_ROWS = 7;
   var TIMELINE_MINUTES_BEFORE = 30;
@@ -544,6 +545,20 @@ window.onerror = function (message, source, line) {
     setHtml('waid-error', '');
   }
 
+  function checkPageVersion(data) {
+    if (!data.pageVersion || data.pageVersion === WAID_PAGE_VERSION) return;
+    var nowTime = new Date().getTime();
+    var lastReload = 0;
+    try {
+      lastReload = Number(window.localStorage.getItem('waid.pageReloadAt') || 0);
+    } catch (e) {}
+    if (nowTime - lastReload < 120000) return;
+    try {
+      window.localStorage.setItem('waid.pageReloadAt', String(nowTime));
+    } catch (e2) {}
+    window.location.reload();
+  }
+
   window.waidKindleCallback = function (data) {
     if (requestTimer) {
       clearTimeout(requestTimer);
@@ -553,6 +568,7 @@ window.onerror = function (message, source, line) {
       showError(data && data.error ? data.error : 'Calendar endpoint returned an error.');
       return;
     }
+    checkPageVersion(data);
     if (typeof data.now === 'number') {
       serverOffset = data.now - new Date().getTime();
     }
@@ -606,6 +622,7 @@ window.onerror = function (message, source, line) {
     head.appendChild(script);
   }
 
+  setText('waid-version', WAID_PAGE_VERSION);
   fetchData();
   setInterval(function () {
     fetchData();

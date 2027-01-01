@@ -8,39 +8,44 @@
 html,body{height:100%;margin:0;padding:0;overflow:hidden;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
 body{width:100%;max-width:758px;height:100%;overflow:hidden}
 #waid-page{position:relative;width:100%;max-width:758px;height:100%;overflow:hidden;-webkit-box-sizing:border-box;box-sizing:border-box}
-#waid-exit:active{background:#000;color:#fff}
-#waid-exit{position:absolute;right:32px;top:8px;bottom:auto;z-index:40;display:block;width:110px;height:56px;border:3px solid #000;background:#fff;color:#000;font-size:17px;font-weight:bold;letter-spacing:1px;line-height:50px;text-align:center;text-decoration:none;-webkit-box-sizing:border-box;box-sizing:border-box}
+#waid-exit:active,#waid-dark:active{background:#000;color:#fff}
+#waid-exit,#waid-dark{position:fixed;bottom:8px;z-index:40;display:block;width:110px;height:56px;border:3px solid #000;background:#fff;color:#000;font-size:17px;font-weight:bold;letter-spacing:1px;line-height:50px;text-align:center;text-decoration:none;-webkit-box-sizing:border-box;box-sizing:border-box}
+#waid-exit{right:12px}
+#waid-dark{right:134px}
 .header{overflow:hidden}
+.middleWrap{position:absolute;left:26px;right:32px;top:80px;bottom:205px}
+.middleTable{display:table;width:100%;height:100%}
+.middleCell{display:table-cell;vertical-align:middle}
 .error{border:3px solid #000;padding:18px;margin-top:30px;font-size:24px;line-height:1.3}
 .small{font-size:16px;color:#666;margin-top:8px}
 
 /* Original design */
-.mode-classic #waid-page{padding:22px 32px 140px 26px}
+.mode-classic #waid-page{padding:22px 32px 205px 26px}
 .mode-classic .header{position:relative;border-bottom:3px solid #000;padding-bottom:8px;font-size:28px;font-weight:bold}
 .mode-classic .header .time{float:left;font-size:38px;line-height:1.05}
-.mode-classic .header .date{position:absolute;right:142px;top:2px;float:none;margin-right:0;padding-top:4px;color:#555;font-size:32px;font-weight:normal;line-height:1.2;white-space:nowrap}
-.mode-classic .status{padding:18px 0 12px;border-bottom:2px solid #999}
-.mode-classic #waid-agenda{margin-top:24px;margin-right:-32px}
+.mode-classic .header .date{position:absolute;right:0;top:2px;float:none;margin-right:0;padding-top:4px;color:#555;font-size:32px;font-weight:normal;line-height:1.2;white-space:nowrap}
+.mode-classic .status{padding:36px 0 28px;border-bottom:2px solid #999}
+.mode-classic #waid-agenda{margin-top:44px;margin-right:-32px}
 .classicLabel{font-size:17px;letter-spacing:2px;color:#666}
 .classicAllDay{font-size:20px;margin-bottom:9px}
 .classicAllDay>span{display:inline-block;border:2px solid #000;padding:2px 7px;margin:0 7px 4px 0}
-.classicTitle{font-size:46px;line-height:1.05;font-weight:bold;margin:9px 0 3px}
+.classicTitle{font-size:56px;line-height:1.05;font-weight:bold;margin:9px 0 3px}
 .classicCountdown{font-size:74px;line-height:1;font-weight:bold;letter-spacing:-2px}
 .classicCurrentTitle{margin-top:19px;font-size:54px;line-height:1.02}
 .classicCountdownLine{overflow:hidden;white-space:nowrap;line-height:1.2}
-.classicCountdownLine .classicCountdown{display:block;float:left;font-size:27px;font-weight:normal;letter-spacing:0;line-height:1.2}
-.classicEnd{display:block;float:right;margin-left:12px;font-size:24px;line-height:1.2;color:#555}
+.classicCountdownLine .classicCountdown{display:block;float:left;font-size:38px;font-weight:normal;letter-spacing:0;line-height:1.2}
+.classicEnd{display:block;float:right;margin-left:12px;font-size:32px;line-height:1.2;color:#555}
 .classicSubtitle{font-size:22px;color:#555;margin-top:7px}
-.classicProgress{width:100%;height:30px;border:3px solid #000;margin-top:12px;background:#fff;-webkit-box-sizing:border-box;box-sizing:border-box}
-.classicProgress>.eventFill{height:24px}
+.classicProgress{width:100%;height:40px;border:3px solid #000;margin-top:12px;background:#fff;-webkit-box-sizing:border-box;box-sizing:border-box}
+.classicProgress>.eventFill{height:34px}
 .classicMultiEvent{padding:9px 0 10px;border-top:2px solid #999}
 .classicMultiEvent:first-child{border-top:0;padding-top:0}
 .classicMultiTitle{font-weight:bold;line-height:1.05;margin-bottom:3px}
 .classicMultiLine{overflow:hidden;white-space:nowrap;line-height:1.2}
 .classicMultiCount{float:left;font-weight:normal;letter-spacing:0}
 .classicMultiEnd{float:right;color:#555}
-.classicMultiProgress{clear:both;width:100%;height:24px;border:3px solid #000;margin-top:7px;background:#fff;-webkit-box-sizing:border-box;box-sizing:border-box}
-.classicMultiProgress>.eventFill{height:17px}
+.classicMultiProgress{clear:both;width:100%;height:30px;border:3px solid #000;margin-top:7px;background:#fff;-webkit-box-sizing:border-box;box-sizing:border-box}
+.classicMultiProgress>.eventFill{height:23px}
 .classicMultiCount2 .classicMultiTitle{font-size:38px}
 .classicMultiCount2 .classicMultiCount{font-size:24px}
 .classicMultiCount2 .classicMultiEnd{font-size:22px}
@@ -51,18 +56,18 @@ body{width:100%;max-width:758px;height:100%;overflow:hidden}
 .classicMultiCount4 .classicMultiTitle{font-size:28px}
 .classicMultiCount4 .classicMultiCount{font-size:20px}
 .classicMultiCount4 .classicMultiEnd{font-size:18px}
-.classicRow{overflow:hidden;padding:4px 0;font-size:21px;line-height:1.12}
+.classicRow{overflow:hidden;padding:9px 0;font-size:25px;line-height:1.12}
 .classicRow + .classicRow{margin-top:1px}
-.classicRowTime{float:left;width:96px;color:#555;font-size:14px;white-space:nowrap}
-.classicRowTitle{margin-left:104px;white-space:normal;overflow:visible;text-overflow:clip}
+.classicRowTime{float:left;width:112px;color:#555;font-size:17px;white-space:nowrap}
+.classicRowTitle{margin-left:120px;white-space:normal;overflow:visible;text-overflow:clip}
 .classicRowTitle .ownerMark{float:left;display:block;width:20px;height:20px;margin-right:0}
 .classicRowName{display:block}
 .classicRowTitle .ownerMark + .classicRowName{margin-left:27px}
-.classicRow.future .classicRowTitle{font-size:23px}
+.classicRow.future .classicRowTitle{font-size:27px}
 .classicRow.current{font-weight:bold}
 .classicRow.current .classicRowTime{color:#000}
 .classicRow.allday{color:#444}
-.classicEmpty{font-size:23px;color:#666;padding:10px 0}
+.classicEmpty{font-size:26px;color:#666;padding:10px 0}
 
 /* Bitmap tiles keep shared-owner patterns aligned in the Kindle's older WebKit. */
 .ownerMark{display:inline-block;width:22px;height:22px;margin-right:9px;border:2px solid #000;vertical-align:middle;overflow:hidden;-webkit-box-sizing:border-box;box-sizing:border-box}
@@ -77,7 +82,7 @@ body{width:100%;max-width:758px;height:100%;overflow:hidden}
 .eventFill.ownerUnknown{background:#000}
 
 /* Original global linear timeline */
-.timelineWrap{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;background:#fff;padding:9px 0 8px}
+.timelineWrap{position:fixed;left:12px;right:12px;bottom:78px;z-index:5;background:#fff;padding:9px 0 8px}
 .timeline{position:relative;border:2px solid #000;margin-top:5px;background:#fff}
 .eventBar{position:absolute;height:10px;overflow:hidden}
 .eventBar.ownerPhoebe{background:#000}
@@ -95,14 +100,54 @@ body{width:100%;max-width:758px;height:100%;overflow:hidden}
 .timelineTickLabel.first{margin-left:0;text-align:left}
 .timelineTickLabel.last{margin-left:-60px;text-align:right}
 .versionTag{position:fixed;left:12px;bottom:0;font-size:11px;line-height:11px;color:#999;z-index:6;background:#fff}
+
+/* Dark mode: grayscale inversion of every surface. */
+html.waid-dark{background:#000}
+html.waid-dark body{background:#000;color:#fff}
+html.waid-dark #waid-exit,html.waid-dark #waid-dark{border-color:#fff;background:#000;color:#fff}
+html.waid-dark #waid-exit:active,html.waid-dark #waid-dark:active{background:#fff;color:#000}
+html.waid-dark .header{border-bottom-color:#fff}
+html.waid-dark .header .date{color:#aaa}
+html.waid-dark .status{border-bottom-color:#666}
+html.waid-dark .classicLabel{color:#999}
+html.waid-dark .classicAllDay>span{border-color:#fff}
+html.waid-dark .classicEnd{color:#aaa}
+html.waid-dark .classicSubtitle{color:#aaa}
+html.waid-dark .classicProgress{border-color:#fff;background:#000}
+html.waid-dark .classicMultiEvent{border-top-color:#666}
+html.waid-dark .classicMultiEnd{color:#aaa}
+html.waid-dark .classicMultiProgress{border-color:#fff;background:#000}
+html.waid-dark .classicRowTime{color:#aaa}
+html.waid-dark .classicRow.current .classicRowTime{color:#fff}
+html.waid-dark .classicRow.allday{color:#bbb}
+html.waid-dark .classicEmpty{color:#999}
+html.waid-dark .ownerMark{border-color:#fff}
+html.waid-dark .ownerMark.ownerPhoebe{background:#fff}
+html.waid-dark .eventFill.ownerPhoebe{background:#fff}
+html.waid-dark .eventFill.ownerUnknown{background:#fff}
+html.waid-dark .timelineWrap{background:#000}
+html.waid-dark .timeline{border-color:#fff;background:#000}
+html.waid-dark .eventBar.ownerPhoebe{background:#fff}
+html.waid-dark .eventBar.ownerUnknown{background:#fff}
+html.waid-dark .eventBar.futureEvent.ownerUnknown{background:#777}
+html.waid-dark .nowLine{border-left-color:#fff}
+html.waid-dark .tick{border-left-color:#333}
+html.waid-dark .timelineMajorTick{border-left-color:#fff}
+html.waid-dark .timelineMinorTick{border-left-color:#aaa}
+html.waid-dark .timelineTickLabels{color:#fff}
+html.waid-dark .versionTag{background:#000;color:#777}
+html.waid-dark .error{border-color:#fff}
 </style>
 </head>
 <body class="mode-classic">
 <div id="waid-page">
   <a id="waid-exit" href="?waidExit=1">HOME</a>
+  <a id="waid-dark" href="#">DARK</a>
   <div class="header"><span id="waid-time" class="time">--:--</span><span class="date" id="waid-date">loading</span></div>
-  <div id="waid-status" class="status"><div class="classicTitle">Loading...</div></div>
-  <div id="waid-agenda" class="agenda"></div>
+  <div class="middleWrap"><div class="middleTable"><div class="middleCell">
+    <div id="waid-status" class="status"><div class="classicTitle">Loading...</div></div>
+    <div id="waid-agenda" class="agenda"></div>
+  </div></div></div>
   <div id="waid-timeline" class="timelineWrap"></div>
   <div id="waid-error"></div>
   <div class="versionTag" id="waid-version"></div>
@@ -155,7 +200,7 @@ window.onerror = function (message, source, line) {
 <script>
 (function () {
   var POLL_MS = 10000;
-  var WAID_PAGE_VERSION = 'v2027-01-01e';
+  var WAID_PAGE_VERSION = 'v2027-01-01f';
   var REQUEST_TIMEOUT_MS = 18000;
   var CLASSIC_AGENDA_ROWS = 7;
   var TIMELINE_MINUTES_BEFORE = 30;
@@ -632,6 +677,24 @@ window.onerror = function (message, source, line) {
     var head = document.getElementsByTagName('head')[0];
     head.appendChild(script);
   }
+
+  var darkOn = false;
+  try { darkOn = window.localStorage.getItem('waid-dark') === '1'; } catch (e) {}
+  function applyDark() {
+    document.documentElement.className = darkOn ? 'waid-dark' : '';
+    var darkBtn = document.getElementById('waid-dark');
+    if (darkBtn) darkBtn.innerHTML = darkOn ? 'LIGHT' : 'DARK';
+  }
+  var darkBtn = document.getElementById('waid-dark');
+  if (darkBtn) {
+    darkBtn.onclick = function () {
+      darkOn = !darkOn;
+      try { window.localStorage.setItem('waid-dark', darkOn ? '1' : '0'); } catch (e) {}
+      applyDark();
+      return false;
+    };
+  }
+  applyDark();
 
   setText('waid-version', WAID_PAGE_VERSION);
   fetchData();

@@ -5,184 +5,163 @@
 <meta name="viewport" content="width=758, initial-scale=1">
 <title>What Am I Doing?</title>
 <style>
-html,body{margin:0;padding:0;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
-body{width:758px;height:1024px;overflow:hidden}
-#waid-page{position:relative;width:758px;height:1024px;overflow:hidden;-webkit-box-sizing:border-box;box-sizing:border-box}
-#waid-mode{position:absolute;right:8px;top:8px;z-index:30;width:124px;height:44px;margin:0;padding:0;border:3px solid #000;background:#fff;color:#000;font-size:12px;font-weight:bold;letter-spacing:1px;text-align:center}
+html,body{height:100%;margin:0;padding:0;overflow:hidden;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
+body{width:100%;max-width:758px;height:100%;overflow:hidden}
+#waid-page{position:relative;width:100%;max-width:758px;height:100%;overflow:hidden;-webkit-box-sizing:border-box;box-sizing:border-box}
+#waid-exit{position:absolute;right:32px;top:8px;bottom:auto;z-index:40;display:block;width:82px;height:44px;border:3px solid #000;background:#fff;color:#000;font-size:15px;font-weight:bold;letter-spacing:1px;line-height:38px;text-align:center;text-decoration:none;-webkit-box-sizing:border-box;box-sizing:border-box}
 .header{overflow:hidden}
 .error{border:3px solid #000;padding:18px;margin-top:30px;font-size:24px;line-height:1.3}
 .small{font-size:16px;color:#666;margin-top:8px}
 
 /* Original design */
-.mode-classic #waid-page{padding:22px 26px 140px}
-.mode-classic .header{border-bottom:3px solid #000;padding-bottom:8px;font-size:28px;font-weight:bold}
-.mode-classic .header .time{float:left}
-.mode-classic .header .date{float:right;margin-right:126px;color:#555;font-weight:normal}
+.mode-classic #waid-page{padding:22px 32px 140px 26px}
+.mode-classic .header{position:relative;border-bottom:3px solid #000;padding-bottom:8px;font-size:28px;font-weight:bold}
+.mode-classic .header .time{float:left;font-size:38px;line-height:1.05}
+.mode-classic .header .date{position:absolute;right:112px;top:2px;float:none;margin-right:0;padding-top:4px;color:#555;font-size:32px;font-weight:normal;line-height:1.2;white-space:nowrap}
 .mode-classic .status{padding:18px 0 12px;border-bottom:2px solid #999}
-.mode-classic #waid-agenda{margin-top:24px}
+.mode-classic #waid-agenda{margin-top:24px;margin-right:-32px}
 .classicLabel{font-size:17px;letter-spacing:2px;color:#666}
 .classicAllDay{font-size:20px;margin-bottom:9px}
 .classicAllDay>span{display:inline-block;border:2px solid #000;padding:2px 7px;margin:0 7px 4px 0}
 .classicTitle{font-size:46px;line-height:1.05;font-weight:bold;margin:9px 0 3px}
 .classicCountdown{font-size:74px;line-height:1;font-weight:bold;letter-spacing:-2px}
 .classicCurrentTitle{margin-top:19px;font-size:54px;line-height:1.02}
-.classicCountdownLine{white-space:nowrap}
-.classicCountdownLine .classicCountdown{display:inline-block;font-size:54px;vertical-align:baseline}
-.classicEnd{display:inline-block;margin-left:12px;font-size:30px;line-height:1.1;color:#555;vertical-align:baseline}
+.classicCountdownLine{overflow:hidden;white-space:nowrap;line-height:1.2}
+.classicCountdownLine .classicCountdown{display:block;float:left;font-size:27px;font-weight:normal;letter-spacing:0;line-height:1.2}
+.classicEnd{display:block;float:right;margin-left:12px;font-size:24px;line-height:1.2;color:#555}
 .classicSubtitle{font-size:22px;color:#555;margin-top:7px}
-.classicProgress{height:24px;border:3px solid #000;margin-top:12px;background:#fff}
-.classicProgress>.eventFill{height:24px}
+.classicProgress{width:100%;height:30px;border:3px solid #000;margin-top:12px;background:#fff;-webkit-box-sizing:border-box;box-sizing:border-box}
+.classicProgress>.eventFill{height:26px}
 .classicMultiEvent{padding:9px 0 10px;border-top:2px solid #999}
 .classicMultiEvent:first-child{border-top:0;padding-top:0}
 .classicMultiTitle{font-weight:bold;line-height:1.05;margin-bottom:3px}
-.classicMultiLine{overflow:hidden;white-space:nowrap}
-.classicMultiCount{float:left;font-weight:bold;letter-spacing:-1px}
+.classicMultiLine{overflow:hidden;white-space:nowrap;line-height:1.2}
+.classicMultiCount{float:left;font-weight:normal;letter-spacing:0}
 .classicMultiEnd{float:right;color:#555}
-.classicMultiProgress{clear:both;height:18px;border:3px solid #000;margin-top:7px;background:#fff}
-.classicMultiProgress>.eventFill{height:18px}
+.classicMultiProgress{clear:both;width:100%;height:24px;border:3px solid #000;margin-top:7px;background:#fff;-webkit-box-sizing:border-box;box-sizing:border-box}
+.classicMultiProgress>.eventFill{height:17px}
 .classicMultiCount2 .classicMultiTitle{font-size:38px}
-.classicMultiCount2 .classicMultiCount{font-size:38px}
-.classicMultiCount2 .classicMultiEnd{font-size:23px;padding-top:8px}
+.classicMultiCount2 .classicMultiCount{font-size:24px}
+.classicMultiCount2 .classicMultiEnd{font-size:22px}
 .classicMultiCount3 .classicMultiTitle{font-size:33px}
-.classicMultiCount3 .classicMultiCount{font-size:31px}
-.classicMultiCount3 .classicMultiEnd{font-size:20px;padding-top:6px}
+.classicMultiCount3 .classicMultiCount{font-size:22px}
+.classicMultiCount3 .classicMultiEnd{font-size:20px}
 .classicMultiCount4 .classicMultiEvent{padding:7px 0 8px}
 .classicMultiCount4 .classicMultiTitle{font-size:28px}
-.classicMultiCount4 .classicMultiCount{font-size:26px}
-.classicMultiCount4 .classicMultiEnd{font-size:18px;padding-top:4px}
+.classicMultiCount4 .classicMultiCount{font-size:20px}
+.classicMultiCount4 .classicMultiEnd{font-size:18px}
 .classicRow{overflow:hidden;padding:4px 0;font-size:21px;line-height:1.12}
 .classicRow + .classicRow{margin-top:1px}
-.classicRowTime{float:left;width:150px;color:#555;white-space:nowrap}
-.classicRowTitle{margin-left:158px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.classicRowTitle .ownerMark{width:16px;height:16px;margin-right:7px}
+.classicRowTime{float:left;width:96px;color:#555;font-size:14px;white-space:nowrap}
+.classicRowTitle{margin-left:104px;white-space:normal;overflow:visible;text-overflow:clip}
+.classicRowTitle .ownerMark{float:left;display:block;width:20px;height:20px;margin-right:0}
+.classicRowName{display:block}
+.classicRowTitle .ownerMark + .classicRowName{margin-left:27px}
 .classicRow.future .classicRowTitle{font-size:23px}
 .classicRow.current{font-weight:bold}
 .classicRow.current .classicRowTime{color:#000}
-.classicRow.next{font-weight:bold}
 .classicRow.allday{color:#444}
 .classicEmpty{font-size:23px;color:#666;padding:10px 0}
 
-/* Brutalist type design */
-.statusTitle{font-weight:bold}
-.countLabel{display:block;font-size:14px;letter-spacing:1.7px;margin-bottom:6px}
-.countValue{display:block;line-height:1;font-weight:bold}
-.allDayStrip{overflow:hidden;font-weight:bold}
-.allDayTag{float:left;letter-spacing:1.5px}
-.allDayItems{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.allDayItems span{display:inline-block;margin-right:12px}
-.agenda{border:0;padding:0}
-.agendaHead{overflow:hidden;font-weight:bold;letter-spacing:1.6px}
-.agendaHead .hint{float:right;font-size:14px;letter-spacing:1px}
-.row{overflow:hidden;border-top:3px solid #000;line-height:1.1;-webkit-box-sizing:border-box;box-sizing:border-box}
-.rowTime{float:right;width:172px;padding-top:3px;text-align:right;font-weight:bold;white-space:nowrap}
-.rowTitle{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rowTitle.rowTitleMedium{font-size:25px}
-.rowTitle.rowTitleLong{font-size:22px}
-.moreRow{border-top:3px solid #000;text-align:right;font-weight:bold}
-.emptyAgenda{font-size:23px;color:#666;padding:10px 0}
-.mode-type #waid-page{padding:14px 28px 145px}
-.mode-type .header{height:82px;border-top:7px solid #000;margin-top:20px;padding-top:7px;-webkit-box-sizing:border-box;box-sizing:border-box}
-.mode-type .header .time{float:right;margin-right:126px;font-size:43px;line-height:1;font-weight:bold;letter-spacing:-1px}
-.mode-type .header .date{float:left;margin-top:17px;font-size:17px;font-weight:bold;letter-spacing:1px}
-.mode-type .typeEyebrow{margin-top:5px;font-size:16px;line-height:20px;font-weight:bold;letter-spacing:2px}
-.mode-type .statusTitle{margin:7px 0 0;text-transform:uppercase;font-size:72px;line-height:.92;letter-spacing:-3px}
-.mode-type .statusTitle.titleMedium{font-size:54px;line-height:.95;letter-spacing:-2px}
-.mode-type .statusTitle.titleLong{font-size:38px;line-height:.98;letter-spacing:-1px}
-.mode-type .typeUnderline{height:7px;background:#000;margin:11px 0 13px}
-.mode-type .typeCount{height:116px;border:5px solid #000;overflow:hidden;-webkit-box-sizing:border-box;box-sizing:border-box}
-.mode-type .typeCountLeft{float:left;width:59%;height:106px;padding:13px 0 0 20px;background:#000;color:#fff;-webkit-box-sizing:border-box;box-sizing:border-box}
-.mode-type .typeCountLeft .countValue{font-size:55px;letter-spacing:-2px;white-space:nowrap}
-.mode-type .typeCountLeft .countLabel{margin-top:7px;margin-bottom:0;color:#fff}
-.mode-type .typeCountRight{float:right;width:39%;height:106px;padding:17px 17px 0 0;text-align:right;-webkit-box-sizing:border-box;box-sizing:border-box}
-.mode-type .typeCountRight .countLabel{font-weight:bold}
-.mode-type .typeCountRight .countValue{font-size:34px;margin-top:5px;white-space:nowrap}
-.mode-type .typeSingleProgress{height:15px;border:3px solid #000;margin-top:8px;background:#fff}
-.mode-type .typeSingleProgress>.eventFill{height:15px}
-.mode-type .statusTitle .ownerMark{width:26px;height:26px;margin-right:10px}
-.mode-type .typeMultiEvent{border:4px solid #000;margin-top:8px;padding:10px 12px;-webkit-box-sizing:border-box;box-sizing:border-box}
-.mode-type .typeMultiTop{overflow:hidden}
-.mode-type .typeMultiCountdown{float:right;margin-left:14px;font-weight:bold;letter-spacing:-1px;white-space:nowrap}
-.mode-type .typeMultiTitle{font-weight:bold;text-transform:uppercase;line-height:1.02}
-.mode-type .typeMultiTitle .ownerMark{width:18px;height:18px;margin-right:8px}
-.mode-type .typeMultiMeta{overflow:hidden;margin-top:5px;font-size:14px;font-weight:bold;letter-spacing:1.3px}
-.mode-type .typeMultiEnd{float:right}
-.mode-type .typeMultiProgress{clear:both;height:18px;border:3px solid #000;margin-top:8px;background:#fff}
-.mode-type .typeMultiProgress>.eventFill{height:18px}
-.mode-type .typeMultiCount2 .typeMultiTitle{font-size:36px}
-.mode-type .typeMultiCount2 .typeMultiCountdown{font-size:36px}
-.mode-type .typeMultiCount3 .typeMultiTitle{font-size:30px}
-.mode-type .typeMultiCount3 .typeMultiCountdown{font-size:30px}
-.mode-type .typeMultiCount4 .typeMultiEvent{padding:8px 10px}
-.mode-type .typeMultiCount4 .typeMultiTitle{font-size:25px}
-.mode-type .typeMultiCount4 .typeMultiCountdown{font-size:25px}
-.mode-type .allDayStrip{margin-top:12px;border-top:4px solid #000;border-bottom:4px solid #000;padding:10px 0;font-size:26px;line-height:30px}
-.mode-type .allDayTag{width:128px;font-size:14px;line-height:29px}
-.mode-type .agendaHead{margin-top:14px;font-size:16px}
-.mode-type .row{min-height:58px;padding:13px 0 11px}
-.mode-type .rowTime{font-size:19px}
-.mode-type .rowTitle{margin-right:178px;font-size:29px;line-height:1.04;white-space:normal;overflow:visible;text-overflow:clip}
-.mode-type .rowTitle .ownerMark{width:16px;height:16px;margin-right:7px}
-.mode-type .row.next .rowTitle{font-size:31px}
-.mode-type .row.next .rowTitle.rowTitleMedium{font-size:26px}
-.mode-type .row.next .rowTitle.rowTitleLong{font-size:23px}
-.mode-type .moreRow{padding:7px 0 0;font-size:17px}
-
-/* Calendar ownership. Masumi uses a small tiled bitmap for older WebKit. */
-.ownerMark{display:inline-block;width:18px;height:18px;margin-right:9px;border:2px solid #000;vertical-align:middle;overflow:hidden;-webkit-box-sizing:border-box;box-sizing:border-box}
+/* Bitmap tiles keep shared-owner patterns aligned in the Kindle's older WebKit. */
+.ownerMark{display:inline-block;width:22px;height:22px;margin-right:9px;border:2px solid #000;vertical-align:middle;overflow:hidden;-webkit-box-sizing:border-box;box-sizing:border-box}
 .ownerMark.ownerPhoebe{background:#000}
-.ownerMark.ownerMasumi{background:#eee url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAMUlEQVR4nGNwc3P7D8Lv3r3DihnwSYLkGPBJ4lSAbC2GAnQ3MeCTRFGAyzcM+CRBGACcPNLB4+pW/wAAAABJRU5ErkJggg==") repeat}
-.ownerMark.ownerShared>span{display:block;float:left;width:50%;height:100%}
-.ownerSharedSolid{background:#000}
-.ownerSharedHatch{background:#eee url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAMUlEQVR4nGNwc3P7D8Lv3r3DihnwSYLkGPBJ4lSAbC2GAnQ3MeCTRFGAyzcM+CRBGACcPNLB4+pW/wAAAABJRU5ErkJggg==") repeat}
+.ownerMark.ownerMasumi{background:#eee url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAMElEQVR42mNwc3P7j4zfvXuHghnwSYLEGPBJwhXgkgQrwCeJoQCbgxnwScIV4PMqAE2Ms0HqJuNTAAAAAElFTkSuQmCC") repeat}
+.ownerMark.ownerShared{background:#000 url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAVklEQVR42qXRyw0AIAhEQaqj/0poQeNB4weUXQ97nJcQRETK53isqnygYTrQsZnhgRnDgR1DAQ+nAxFOBW74GXjh6xszOAxksXsCgo8AipcAg0eAxW0Vfw/7EI3eBB0AAAAASUVORK5CYII=") no-repeat;-webkit-background-size:100% 100%;background-size:100% 100%}
 .eventFill{height:100%;overflow:hidden}
 .eventFill.ownerPhoebe{background:#000}
-.eventFill.ownerMasumi{background:#eee url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAMUlEQVR4nGNwc3P7D8Lv3r3DihnwSYLkGPBJ4lSAbC2GAnQ3MeCTRFGAyzcM+CRBGACcPNLB4+pW/wAAAABJRU5ErkJggg==") repeat}
-.eventFill.ownerShared>span{display:block;float:left;width:50%;height:100%}
+.eventFill.ownerMasumi{background:#eee url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAMElEQVR42mNwc3P7j4zfvXuHghnwSYLEGPBJwhXgkgQrwCeJoQCbgxnwScIV4PMqAE2Ms0HqJuNTAAAAAElFTkSuQmCC") repeat}
+/* Shared bars use diagonal 32px owner bands with matching Masumi hatch. */
+.eventFill.ownerShared{background:#000 url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABMklEQVR42uXbOxKDMAxF0bc69r8StkAGMiHD8DNgGUm3cOXG51YqLEka3jxd102n7/vNY30vOP69AE7w7wRwhG8fwBm+bQCH+HYBnOLbBHCMtw/gHG8bIADeLkAQvE2AQPj6AYLh6wYIiK8XICi+ToDA+OcBguOfBUiAvx8gCf5egET46wGS4a8FSIgvD5AUXxYgMf48QHL8cQAAfj8ABL8dAIRfB4DhlwGA+H8AKP4bAIwfhMb/AlDx49tExu8GoOCnt5DxqwA0/CIAET8HoOKnt5HxcwAq3nQOiPIDVWS8yRwQ7e+xyPiqc0DUX+ci46vMAdH3DUTGP5oDsmyaiIy/NQdk2zESGX9pDsi6XSYyvmgOyL5XKDL+cA6gbJSKjN+cA2i7xCLjFwGoW+Qi48fzASGEUf9gd0JdAAAAAElFTkSuQmCC") repeat}
 .eventFill.ownerUnknown{background:#000}
 
 /* Original global linear timeline */
-.timelineWrap{position:fixed;left:26px;right:26px;bottom:12px;z-index:5;background:#fff;padding:9px 0 8px}
-.timelineLabel{font-size:15px;color:#666;letter-spacing:1px}
+.timelineWrap{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;background:#fff;padding:9px 0 8px}
 .timeline{position:relative;border:2px solid #000;margin-top:5px;background:#fff}
 .eventBar{position:absolute;height:10px;overflow:hidden}
 .eventBar.ownerPhoebe{background:#000}
-.eventBar.ownerMasumi{background:#eee url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAMUlEQVR4nGNwc3P7D8Lv3r3DihnwSYLkGPBJ4lSAbC2GAnQ3MeCTRFGAyzcM+CRBGACcPNLB4+pW/wAAAABJRU5ErkJggg==") repeat}
-.eventBar.ownerShared>span{display:block;float:left;width:50%;height:100%}
+.eventBar.ownerMasumi{background:#eee url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAMElEQVR42mNwc3P7j4zfvXuHghnwSYLEGPBJwhXgkgQrwCeJoQCbgxnwScIV4PMqAE2Ms0HqJuNTAAAAAElFTkSuQmCC") repeat}
+.eventBar.ownerShared{background:#000 url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABMklEQVR42uXbOxKDMAxF0bc69r8StkAGMiHD8DNgGUm3cOXG51YqLEka3jxd102n7/vNY30vOP69AE7w7wRwhG8fwBm+bQCH+HYBnOLbBHCMtw/gHG8bIADeLkAQvE2AQPj6AYLh6wYIiK8XICi+ToDA+OcBguOfBUiAvx8gCf5egET46wGS4a8FSIgvD5AUXxYgMf48QHL8cQAAfj8ABL8dAIRfB4DhlwGA+H8AKP4bAIwfhMb/AlDx49tExu8GoOCnt5DxqwA0/CIAET8HoOKnt5HxcwAq3nQOiPIDVWS8yRwQ7e+xyPiqc0DUX+ci46vMAdH3DUTGP5oDsmyaiIy/NQdk2zESGX9pDsi6XSYyvmgOyL5XKDL+cA6gbJSKjN+cA2i7xCLjFwGoW+Qi48fzASGEUf9gd0JdAAAAAElFTkSuQmCC") repeat}
 .eventBar.ownerUnknown{background:#000}
 .eventBar.futureEvent{opacity:.6}
 .eventBar.futureEvent.ownerUnknown{background:#999}
 .nowLine{position:absolute;top:0;bottom:0;border-left:4px solid #000}
 .tick{position:absolute;top:0;bottom:0;border-left:1px solid #ddd}
-.timelineTimes{overflow:hidden;font-size:15px;color:#666;margin-top:3px}
-.timelineTimes span:last-child{float:right}
+.timelineMajorTick{position:absolute;bottom:-10px;height:10px;border-left:3px solid #000}
+.timelineMinorTick{position:absolute;bottom:-4px;height:4px;border-left:1px solid #555}
+.timelineTickLabels{position:relative;height:20px;margin-top:12px;overflow:visible;font-size:16px;line-height:18px;color:#000;font-weight:bold}
+.timelineTickLabel{position:absolute;top:0;width:60px;margin-left:-30px;text-align:center;white-space:nowrap}
+.timelineTickLabel.first{margin-left:0;text-align:left}
+.timelineTickLabel.last{margin-left:-60px;text-align:right}
 </style>
 </head>
 <body class="mode-classic">
 <div id="waid-page">
-  <button id="waid-mode" type="button">MODE CLASSIC</button>
+  <a id="waid-exit" href="?waidExit=1">HOME</a>
   <div class="header"><span id="waid-time" class="time">--:--</span><span class="date" id="waid-date">loading</span></div>
   <div id="waid-status" class="status"><div class="classicTitle">Loading...</div></div>
   <div id="waid-agenda" class="agenda"></div>
   <div id="waid-timeline" class="timelineWrap"></div>
   <div id="waid-error"></div>
 </div>
+<script>
+function waidSafeResourcePath(value) {
+  var text = String(value || '');
+  text = text.split('?')[0].split('#')[0];
+  return text.replace(/^https?:\/\/[^/]+/i, '[remote]');
+}
+
+function waidResourceError(message, source) {
+  var target = message && (message.target || message.srcElement);
+  var resource = target && (target.src || target.href);
+  var path = waidSafeResourcePath(resource || source);
+  var tag = target && (target.tagName || target.nodeName);
+  if (path.indexOf('/kindle/events') !== -1) {
+    return 'Calendar feed could not load over HTTPS. Check Kindle Wi-Fi and TLS support.';
+  }
+  if (path.indexOf('kindle-config.js') !== -1) {
+    return 'The local Kindle configuration script could not be loaded.';
+  }
+  return 'Browser resource load failed' + (tag ? ' (' + String(tag).toLowerCase() + ')' : '') + '.';
+}
+
+window.onerror = function (message, source, line) {
+  var status = document.getElementById('waid-status');
+  var heading = 'Dashboard JavaScript failed';
+  var detail;
+  if (message && typeof message === 'object') {
+    if (typeof message.message === 'string' && message.message) {
+      detail = message.message;
+    } else {
+      heading = 'Dashboard resource failed to load';
+      detail = waidResourceError(message, source);
+    }
+  } else {
+    detail = String(message || 'unknown');
+  }
+  detail = detail.replace(/key=[^&\s]*/gi, 'key=REDACTED');
+  detail = detail.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  if (status) {
+    status.innerHTML = '<div class="error">' + heading +
+      (line ? ' on line ' + line : '') + ': ' + detail + '</div>';
+  }
+  return true;
+};
+</script>
 <script src="kindle-config.js"></script>
 <script>
 (function () {
   var POLL_MS = 10000;
   var REQUEST_TIMEOUT_MS = 18000;
   var CLASSIC_AGENDA_ROWS = 7;
-  var TYPE_AGENDA_ROWS = 3;
   var TIMELINE_MINUTES_BEFORE = 30;
   var TIMELINE_WINDOW_MINUTES = 90;
   var TIMELINE_SNAP_MINUTES = 15;
   var FUTURE_HOURS = 8;
-  var MODE_KEY = 'waid.kindle-mode';
   var serverOffset = 0;
   var requestTimer = null;
   var pendingScript = null;
   var lastData = null;
-  var displayMode = 'classic';
 
   function findParam(text, name) {
     if (!text || text.length < 2) return '';
@@ -205,30 +184,6 @@ body{width:758px;height:1024px;overflow:hidden}
     if (value) return value;
     if (window.WAID_PARAMS) return findParam(window.WAID_PARAMS, name);
     return '';
-  }
-
-  function storedMode() {
-    try {
-      if (window.localStorage) return window.localStorage.getItem(MODE_KEY) || '';
-    } catch (ignore) {}
-    return '';
-  }
-
-  function saveMode(mode) {
-    try {
-      if (window.localStorage) window.localStorage.setItem(MODE_KEY, mode);
-    } catch (ignore) {}
-  }
-
-  function validMode(mode) {
-    return mode === 'type' ? 'type' : 'classic';
-  }
-
-  function applyMode(mode) {
-    displayMode = validMode(mode);
-    document.body.className = 'mode-' + displayMode;
-    var button = document.getElementById('waid-mode');
-    if (button) button.innerHTML = displayMode === 'classic' ? 'MODE CLASSIC' : 'MODE TYPE';
   }
 
   function nowMs() {
@@ -267,27 +222,32 @@ body{width:758px;height:1024px;overflow:hidden}
   }
 
   function formatDate(ms) {
-    var classic = displayMode === 'classic';
-    var days = classic ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-    var months = classic ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var d = pacificDate(ms);
-    return days[d.getUTCDay()] + (classic ? ', ' : ' ') + months[d.getUTCMonth()] + ' ' + d.getUTCDate();
+    return days[d.getUTCDay()] + ', ' + months[d.getUTCMonth()] + ' ' + d.getUTCDate();
   }
 
-  function formatCountdown(ms) {
+  function formatCountdown(ms, omitSecondsWhenLong) {
     var total = Math.max(0, Math.round(ms / 10000) * 10);
     var hours = Math.floor(total / 3600);
     var minutes = Math.floor((total % 3600) / 60);
     var seconds = total % 60;
+    var showSeconds = !omitSecondsWhenLong || total <= 600;
     var parts = [];
     if (hours) parts.push(hours + 'h');
-    if (minutes || (hours && seconds)) parts.push(minutes + 'm');
-    if (seconds) parts.push(seconds + 's');
+    if (minutes || (hours && seconds && showSeconds)) parts.push(minutes + 'm');
+    if (seconds && showSeconds) parts.push(seconds + 's');
     return parts.length ? parts.join(' ') : '0s';
   }
 
   function formatTimeLeft(ms) {
-    return formatCountdown(ms) + ' left';
+    return formatCountdown(ms, true) + ' left';
+  }
+
+  function formatCurrentTiming(ev, now) {
+    return formatTimeLeft(Math.max(0, ev.end - now)) + ' / ' +
+      formatCountdown(Math.max(0, ev.end - ev.start)) + ' total';
   }
 
   function compactParts(ms) {
@@ -345,6 +305,7 @@ body{width:758px;height:1024px;overflow:hidden}
     appendCalendarValue(values, ev.calendarIds);
     appendCalendarValue(values, ev.calendar);
     appendCalendarValue(values, ev.calendars);
+    appendCalendarValue(values, ev.ownerLabels);
     var text = values.join(' ').toLowerCase();
     var phoebe = text.indexOf('phoebe') !== -1;
     var masumi = text.indexOf('masumi') !== -1;
@@ -365,21 +326,15 @@ body{width:758px;height:1024px;overflow:hidden}
   function ownerMarker(ev) {
     var owner = calendarOwner(ev);
     if (!owner) return '';
-    var children = owner === 'PM'
-      ? '<span class="ownerSharedSolid"></span><span class="ownerSharedHatch"></span>'
-      : '';
-    return '<span class="ownerMark ' + ownerClass(ev) + '">' + children + '</span>';
+    return '<span class="ownerMark ' + ownerClass(ev) + '"></span>';
   }
 
-  function eventTitleHtml(ev) {
-    return ownerMarker(ev) + escapeHtml(ev.title || '');
+  function eventTitleHtml(ev, showOwner) {
+    return (showOwner === false ? '' : ownerMarker(ev)) + escapeHtml(ev.title || '');
   }
 
   function eventFillHtml(ev, pct) {
-    var children = calendarOwner(ev) === 'PM'
-      ? '<span class="ownerSharedSolid"></span><span class="ownerSharedHatch"></span>'
-      : '';
-    return '<div class="eventFill ' + ownerClass(ev) + '" style="width:' + pct + '%">' + children + '</div>';
+    return '<div class="eventFill ' + ownerClass(ev) + '" style="width:' + pct + '%"></div>';
   }
 
   function splitEvents(events, now) {
@@ -411,9 +366,9 @@ body{width:758px;height:1024px;overflow:hidden}
     for (var i = 0; i < count; i++) {
       var ev = parts.current[i];
       html += '<div class="classicMultiEvent">' +
-        '<div class="classicMultiTitle">' + eventTitleHtml(ev) + '</div>' +
-        '<div class="classicMultiLine"><span class="classicMultiCount">' + escapeHtml(formatTimeLeft(Math.max(0, ev.end - now))) + '</span>' +
-        '<span class="classicMultiEnd">ends ' + escapeHtml(formatTime(ev.end)) + '</span></div>' +
+        '<div class="classicMultiTitle">' + eventTitleHtml(ev, false) + '</div>' +
+        '<div class="classicMultiLine"><span class="classicMultiCount">' + escapeHtml(formatCurrentTiming(ev, now)) + '</span>' +
+        '<span class="classicMultiEnd">ends ' + escapeHtml(formatCompactTime(ev.end)) + '</span></div>' +
         '<div class="classicMultiProgress">' + eventFillHtml(ev, eventProgressPct(ev, now)) + '</div>' +
         '</div>';
     }
@@ -426,7 +381,7 @@ body{width:758px;height:1024px;overflow:hidden}
     if (parts.allDay.length) {
       html += '<div class="classicAllDay">';
       for (i = 0; i < parts.allDay.length && i < 2; i++) {
-        html += '<span>' + eventTitleHtml(parts.allDay[i]) + '</span>';
+        html += '<span>' + eventTitleHtml(parts.allDay[i], false) + '</span>';
       }
       html += '</div>';
     }
@@ -436,9 +391,9 @@ body{width:758px;height:1024px;overflow:hidden}
       if (parts.current.length > 1) {
         html += renderClassicCurrentEvents(parts, now);
       } else {
-        html += '<div class="classicTitle classicCurrentTitle">' + eventTitleHtml(ev) + '</div>' +
-          '<div class="classicCountdownLine"><span class="classicCountdown">' + escapeHtml(formatTimeLeft(Math.max(0, ev.end - now))) +
-          '</span><span class="classicEnd">ends ' + escapeHtml(formatTime(ev.end)) + '</span></div>' +
+        html += '<div class="classicTitle classicCurrentTitle">' + eventTitleHtml(ev, false) + '</div>' +
+          '<div class="classicCountdownLine"><span class="classicCountdown">' + escapeHtml(formatCurrentTiming(ev, now)) +
+          '</span><span class="classicEnd">ends ' + escapeHtml(formatCompactTime(ev.end)) + '</span></div>' +
           '<div class="classicProgress">' + eventFillHtml(ev, eventProgressPct(ev, now)) + '</div>';
       }
     } else if (parts.upcoming.length) {
@@ -446,7 +401,7 @@ body{width:758px;height:1024px;overflow:hidden}
       var until = Math.max(0, next.start - now);
       html += '<div class="classicLabel">FREE</div>' +
         '<div class="classicTitle">Free time</div>' +
-        '<div class="classicCountdown">' + escapeHtml(formatCountdown(until)) + '</div>' +
+        '<div class="classicCountdown">' + escapeHtml(formatCountdown(until, true)) + '</div>' +
         '<div class="classicSubtitle">until ' + eventTitleHtml(next) + ' at ' + escapeHtml(formatTime(next.start)) + '</div>' +
         '<div class="classicProgress"><div style="width:0%"></div></div>';
     } else {
@@ -459,8 +414,11 @@ body{width:758px;height:1024px;overflow:hidden}
   }
 
   function classicAgendaRow(time, ev, className) {
+    var showOwner = className !== 'allday';
+    var title = (showOwner ? ownerMarker(ev) : '') +
+      '<span class="classicRowName">' + escapeHtml(ev.title || '') + '</span>';
     return '<div class="classicRow ' + className + '"><div class="classicRowTime">' + escapeHtml(time) +
-      '</div><div class="classicRowTitle">' + eventTitleHtml(ev) + '</div></div>';
+      '</div><div class="classicRowTitle">' + title + '</div></div>';
   }
 
   function renderClassicAgenda(parts) {
@@ -482,117 +440,6 @@ body{width:758px;height:1024px;overflow:hidden}
       count++;
     }
     if (!rows) rows = '<div class="classicEmpty">No events in the next 8 hours</div>';
-    return rows;
-  }
-
-  function titleClass(title) {
-    if (title.length > 24) return 'titleLong';
-    if (title.length > 14) return 'titleMedium';
-    return 'titleShort';
-  }
-
-  function typeModel(parts, now) {
-    var model;
-    if (parts.current.length) {
-      var ev = parts.current[0];
-      model = {
-        label: 'IN PROGRESS',
-        title: ev.title,
-        count: formatCountdown(Math.max(0, ev.end - now)),
-        countLabel: 'TIME LEFT',
-        endLabel: 'ENDS AT',
-        endValue: formatTime(ev.end),
-        pct: eventProgressPct(ev, now)
-      };
-    } else if (parts.upcoming.length) {
-      var next = parts.upcoming[0];
-      model = {
-        label: 'FREE',
-        title: 'Free time',
-        count: formatCountdown(Math.max(0, next.start - now)),
-        countLabel: 'TIME UNTIL NEXT',
-        endLabel: 'NEXT AT',
-        endValue: formatTime(next.start)
-      };
-    } else {
-      model = {
-        label: 'FREE',
-        title: 'No upcoming events',
-        count: '--',
-        countLabel: 'TIME UNTIL NEXT',
-        endLabel: 'NEXT AT',
-        endValue: '--'
-      };
-    }
-    model.titleClass = titleClass(model.title);
-    return model;
-  }
-
-  function renderTypeAllDay(parts) {
-    if (!parts.allDay.length) return '';
-    var html = '<div class="allDayStrip"><span class="allDayTag">ALL DAY</span><span class="allDayItems">';
-    for (var i = 0; i < parts.allDay.length && i < 2; i++) {
-      html += '<span>' + eventTitleHtml(parts.allDay[i]) + '</span>';
-    }
-    if (parts.allDay.length > 2) html += '<span>+' + (parts.allDay.length - 2) + '</span>';
-    return html + '</span></div>';
-  }
-
-  function renderTypeCurrentEvents(parts, now) {
-    var count = parts.current.length;
-    var html = '<div class="typeEyebrow">IN PROGRESS / ' + count + ' CURRENT BLOCKS</div>' +
-      '<div class="typeUnderline"></div>' +
-      '<div class="typeMultiEvents typeMultiCount' + Math.min(count, 4) + '">';
-    for (var i = 0; i < count; i++) {
-      var ev = parts.current[i];
-      html += '<div class="typeMultiEvent">' +
-        '<div class="typeMultiTop"><span class="typeMultiCountdown">' + escapeHtml(formatCountdown(Math.max(0, ev.end - now))) + '</span>' +
-        '<div class="typeMultiTitle">' + eventTitleHtml(ev) + '</div></div>' +
-        '<div class="typeMultiMeta"><span>TIME LEFT</span><span class="typeMultiEnd">ENDS ' + escapeHtml(formatTime(ev.end)) + '</span></div>' +
-        '<div class="typeMultiProgress">' + eventFillHtml(ev, eventProgressPct(ev, now)) + '</div>' +
-        '</div>';
-    }
-    return html + '</div>' + renderTypeAllDay(parts);
-  }
-
-  function renderTypeStatus(parts, now) {
-    if (parts.current.length > 1) return renderTypeCurrentEvents(parts, now);
-    var model = typeModel(parts, now);
-    var currentTitle = parts.current.length ? eventTitleHtml(parts.current[0]) : escapeHtml(model.title);
-    return '<div class="typeEyebrow">' + escapeHtml(model.label) + ' / CURRENT BLOCK</div>' +
-      '<div class="statusTitle ' + model.titleClass + '">' + currentTitle + '</div>' +
-      '<div class="typeUnderline"></div>' +
-      '<div class="typeCount"><div class="typeCountLeft"><span class="countValue">' + escapeHtml(model.count) + '</span><span class="countLabel">' + escapeHtml(model.countLabel) + '</span></div>' +
-      '<div class="typeCountRight"><span class="countLabel">' + escapeHtml(model.endLabel) + '</span><span class="countValue">' + escapeHtml(model.endValue) + '</span></div></div>' +
-      (parts.current.length ? '<div class="typeSingleProgress">' + eventFillHtml(parts.current[0], model.pct) + '</div>' : '') +
-      renderTypeAllDay(parts);
-  }
-
-  function rowTitleClass(title) {
-    if (title.length > 34) return 'rowTitleLong';
-    if (title.length > 24) return 'rowTitleMedium';
-    return '';
-  }
-
-  function typeAgendaRow(time, ev, className) {
-    var titleClassName = rowTitleClass(ev.title);
-    return '<div class="row ' + className + '"><div class="rowTime">' + escapeHtml(time) +
-      '</div><div class="rowTitle' + (titleClassName ? ' ' + titleClassName : '') + '">' + eventTitleHtml(ev) + '</div></div>';
-  }
-
-  function renderTypeAgenda(parts) {
-    var rows = '<div class="agendaHead">UP NEXT<span class="hint">NEXT 3</span></div>';
-    var count = 0;
-    for (var i = 0; i < parts.upcoming.length && count < TYPE_AGENDA_ROWS; i++) {
-      var ev = parts.upcoming[i];
-      rows += typeAgendaRow(formatRange(ev.start, ev.end), ev, i === 0 ? 'future next' : 'future');
-      count++;
-    }
-    if (!count) {
-      rows += '<div class="emptyAgenda">No events in the next 8 hours</div>';
-    } else if (parts.upcoming.length > count) {
-      rows += '<div class="moreRow">+' + (parts.upcoming.length - count) + ' later</div>';
-    }
     return rows;
   }
 
@@ -628,10 +475,23 @@ body{width:758px;height:1024px;overflow:hidden}
 
     var laneCount = Math.min(Math.max(lanes.length, 1), 3);
     var height = 22 + laneCount * 13;
-    var html = '<div class="timelineLabel">next hours</div><div class="timeline" style="height:' + height + 'px">';
+    var html = '<div class="timeline" style="height:' + height + 'px">';
+    var timeLabels = '';
     for (var minute = 0; minute <= TIMELINE_WINDOW_MINUTES; minute += TIMELINE_SNAP_MINUTES) {
       var tickPct = (minute / TIMELINE_WINDOW_MINUTES) * 100;
+      var tickTime = windowStart + minute * 60000;
       html += '<div class="tick" style="left:' + tickPct + '%"></div>';
+      var localMinute = pacificDate(tickTime).getUTCMinutes();
+      if (localMinute === 15 || localMinute === 45) {
+        html += '<div class="timelineMinorTick" style="left:' + tickPct + '%"></div>';
+      }
+      if (localMinute === 0 || localMinute === 30) {
+        var edgeClass = minute === 0 ? ' first' :
+          (minute === TIMELINE_WINDOW_MINUTES ? ' last' : '');
+        html += '<div class="timelineMajorTick" style="left:' + tickPct + '%"></div>';
+        timeLabels += '<span class="timelineTickLabel' + edgeClass + '" style="left:' + tickPct +
+          '%">' + escapeHtml(formatCompactTime(tickTime)) + '</span>';
+      }
     }
     for (i = 0; i < visible.length; i++) {
       ev = visible[i];
@@ -640,16 +500,12 @@ body{width:758px;height:1024px;overflow:hidden}
       var width = Math.max(1, right - left);
       var top = 11 + ev._lane * 13;
       var cls = ev.start <= now && ev.end > now ? 'nowEvent' : 'futureEvent';
-      var sharedFill = calendarOwner(ev) === 'PM'
-        ? '<span class="ownerSharedSolid"></span><span class="ownerSharedHatch"></span>'
-        : '';
       html += '<div class="eventBar ' + cls + ' ' + ownerClass(ev) +
-        '" style="left:' + left + '%;width:' + width + '%;top:' + top + 'px">' + sharedFill + '</div>';
+        '" style="left:' + left + '%;width:' + width + '%;top:' + top + 'px"></div>';
     }
     var nowPct = ((now - windowStart) / span) * 100;
     html += '<div class="nowLine" style="left:' + nowPct + '%"></div></div>' +
-      '<div class="timelineTimes"><span>' + escapeHtml(formatTime(windowStart)) + '</span><span>' +
-      escapeHtml(formatTime(windowEnd)) + '</span></div>';
+      '<div class="timelineTickLabels">' + timeLabels + '</div>';
     return html;
   }
 
@@ -659,13 +515,8 @@ body{width:758px;height:1024px;overflow:hidden}
     var parts = splitEvents(events, now);
     setText('waid-time', formatTime(now));
     setText('waid-date', formatDate(now));
-    if (displayMode === 'type') {
-      setHtml('waid-status', renderTypeStatus(parts, now));
-      setHtml('waid-agenda', renderTypeAgenda(parts));
-    } else {
-      setHtml('waid-status', renderClassicStatus(parts, now));
-      setHtml('waid-agenda', renderClassicAgenda(parts));
-    }
+    setHtml('waid-status', renderClassicStatus(parts, now));
+    setHtml('waid-agenda', renderClassicAgenda(parts));
     setHtml('waid-timeline', renderTimeline(events, now));
     setHtml('waid-error', '');
   }
@@ -686,8 +537,9 @@ body{width:758px;height:1024px;overflow:hidden}
   }
 
   function showError(message) {
-    setHtml('waid-error', '<div class="error">' + escapeHtml(message) +
+    setHtml('waid-status', '<div class="error">' + escapeHtml(message) +
       '<div class="small">Retrying automatically.</div></div>');
+    setHtml('waid-error', '');
   }
 
   window.waidKindleCallback = function (data) {
@@ -729,24 +581,27 @@ body{width:758px;height:1024px;overflow:hidden}
     var script = document.createElement('script');
     script.src = endpointUrl();
     script.type = 'text/javascript';
+    script.onerror = function () {
+      if (requestTimer) clearTimeout(requestTimer);
+      requestTimer = null;
+      showError('Calendar feed failed to load from ' + waidSafeResourcePath(script.src) +
+        '. Check Wi-Fi, Kindle date/time, and HTTPS/TLS support.');
+    };
+    script.onload = function () {
+      if (requestTimer) {
+        clearTimeout(requestTimer);
+        requestTimer = null;
+        showError('Calendar script loaded, but it did not return event data.');
+      }
+    };
     pendingScript = script;
-    var head = document.getElementsByTagName('head')[0];
-    head.appendChild(script);
     if (requestTimer) clearTimeout(requestTimer);
     requestTimer = setTimeout(function () {
+      requestTimer = null;
       showError('Calendar endpoint did not respond.');
     }, REQUEST_TIMEOUT_MS);
-  }
-
-  applyMode(queryParam('mode') || storedMode() || 'classic');
-  var modeButton = document.getElementById('waid-mode');
-  if (modeButton) {
-    modeButton.onclick = function () {
-      applyMode(displayMode === 'classic' ? 'type' : 'classic');
-      saveMode(displayMode);
-      if (lastData) render(lastData);
-      return false;
-    };
+    var head = document.getElementsByTagName('head')[0];
+    head.appendChild(script);
   }
 
   fetchData();

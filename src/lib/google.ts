@@ -172,7 +172,6 @@ async function requestAuthCode(): Promise<string> {
         client_id: clientId(),
         scope: SCOPES,
         include_granted_scopes: false,
-        select_account: true,
         ux_mode: 'popup',
         callback: (response) => {
           finish(() => {

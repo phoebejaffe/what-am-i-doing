@@ -95,7 +95,7 @@ export function useGoogleSession() {
     if (signingIn.current) return
     signingIn.current = true
     try {
-      if (state.status !== 'in' && hasStoredSession()) {
+      if (hasStoredSession()) {
         try {
           const session = await refreshSession('steady')
           setState({ status: 'in', session })
@@ -112,7 +112,7 @@ export function useGoogleSession() {
     } finally {
       signingIn.current = false
     }
-  }, [state.status])
+  }, [])
 
   const signOut = useCallback(() => {
     signOutFromGoogle()

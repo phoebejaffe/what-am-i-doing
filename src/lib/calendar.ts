@@ -73,19 +73,6 @@ type SyncEventsResponse = {
   error?: string
 }
 
-async function googleAccountEmail(token: string): Promise<string | null> {
-  try {
-    const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-    if (!res.ok) return null
-    const payload = (await res.json().catch(() => ({}))) as { email?: unknown }
-    return typeof payload.email === 'string' && payload.email ? payload.email : null
-  } catch {
-    return null
-  }
-}
-
 async function syncApi<T>(token: string, path: string): Promise<T> {
   const res = await fetch(`${SYNC_API}${path}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -94,13 +81,7 @@ async function syncApi<T>(token: string, path: string): Promise<T> {
     error?: string
   }
   if (res.status === 401 || res.status === 403) {
-    let message = payload.error || `Calendar sync API ${res.status}`
-    if (res.status === 403) {
-      const email = await googleAccountEmail(token)
-      if (email) {
-        message = `${message} Google reports this browser session as ${email}.`
-      }
-    }
+    const message = payload.error || `Calendar sync API ${res.status}`
     if (res.status === 401) throw new AuthError(message)
     throw new Error(message)
   }

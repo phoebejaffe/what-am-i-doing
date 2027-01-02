@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
+import { createServer, request as httpRequest } from 'node:http'
 import test from 'node:test'
+import { gunzipSync } from 'node:zlib'
 import { createHandler } from '../src/server.js'
 
-async function withServer(run) {
+async function withServer(run, title = 'Appointment') {
   const state = {
     refreshedAt: 1,
     events: [
@@ -13,7 +14,7 @@ async function withServer(run) {
         calendarIds: ['calendar@example.com', 'second@example.com'],
         calendar: 'Personal',
         calendars: ['Personal', 'Second'],
-        title: 'Appointment',
+        title,
         start: 1,
         end: 2,
         allDay: false,
@@ -84,6 +85,12 @@ async function withServer(run) {
         throw error
       }
     },
+    async kindlePageUpstream() {
+      calls.push(['kindle-page'])
+      return Buffer.from(
+        '<html><script>var WAID_PAGE_VERSION = \'test-v1\';</script>proxied kindle page</html>',
+      )
+    },
     logger: { error() {} },
   })
   const server = createServer(handler)
@@ -96,6 +103,24 @@ async function withServer(run) {
       server.close((error) => (error ? reject(error) : resolve())),
     )
   }
+}
+
+function rawRequest(url, headers) {
+  return new Promise((resolve, reject) => {
+    const request = httpRequest(url, { headers }, (response) => {
+      const chunks = []
+      response.on('data', (chunk) => chunks.push(chunk))
+      response.on('end', () =>
+        resolve({
+          status: response.statusCode,
+          headers: response.headers,
+          body: Buffer.concat(chunks),
+        }),
+      )
+    })
+    request.on('error', reject)
+    request.end()
+  })
 }
 
 test('Kindle endpoint requires its key and returns JSONP for a valid callback', async () => {
@@ -111,7 +136,66 @@ test('Kindle endpoint requires its key and returns JSONP for a valid callback', 
     const body = await response.text()
     assert.match(body, /^waidKindleCallback\(/)
     assert.match(body, /"title":"Appointment"/)
+    assert.match(body, /"pageVersion":"test-v1"/)
+
+    const relayed = await fetch(
+      `${baseUrl}/kindle/events?callback=waidRelayCallback`,
+      { headers: { 'X-Kindle-Access-Key': 'kindle-secret' } },
+    )
+    assert.equal(relayed.status, 200)
+    assert.match(await relayed.text(), /^waidRelayCallback\(/)
+
+    const deniedRelay = await fetch(
+      `${baseUrl}/kindle/events?callback=waidRelayCallback`,
+      { headers: { 'X-Kindle-Access-Key': 'wrong' } },
+    )
+    assert.equal(deniedRelay.status, 401)
   })
+})
+
+test('Kindle page proxy serves cached HTML from the upstream Pages file', async () => {
+  await withServer(async (baseUrl, calls) => {
+    const response = await fetch(`${baseUrl}/kindle.html`)
+    assert.equal(response.status, 200)
+    assert.match(response.headers.get('content-type'), /text\/html/)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    assert.match(await response.text(), /proxied kindle page/)
+
+    const alias = await fetch(`${baseUrl}/kindle`)
+    assert.equal(alias.status, 200)
+
+    const pageCalls = calls.filter((call) => call[0] === 'kindle-page')
+    assert.equal(pageCalls.length, 1)
+  })
+})
+
+test('large JSON and JSONP responses use gzip when the client accepts it', async () => {
+  const longTitle = 'Appointment '.repeat(200)
+  await withServer(async (baseUrl) => {
+    const jsonp = await rawRequest(
+      `${baseUrl}/kindle/events?callback=waidKindleCallback`,
+      {
+        'Accept-Encoding': 'gzip',
+        'X-Kindle-Access-Key': 'kindle-secret',
+      },
+    )
+    assert.equal(jsonp.status, 200)
+    assert.equal(jsonp.headers['content-encoding'], 'gzip')
+    assert.match(
+      gunzipSync(jsonp.body).toString(),
+      /^waidKindleCallback\(/,
+    )
+
+    const web = await rawRequest(`${baseUrl}/v1/events`, {
+      'Accept-Encoding': 'gzip',
+      Authorization: 'Bearer valid-user-token',
+      Origin: 'https://phoebejaffe.github.io',
+    })
+    assert.equal(web.status, 200)
+    assert.equal(web.headers['content-encoding'], 'gzip')
+    const payload = JSON.parse(gunzipSync(web.body).toString())
+    assert.equal(payload.events[0].title, longTitle)
+  }, longTitle)
 })
 
 test('health endpoint returns the service status', async () => {

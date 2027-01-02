@@ -162,7 +162,7 @@ Push the workflow change and rebuild the Pages site. The app will clear an
 old session that lacks `openid` and `email`, then prompt the user to sign in
 again.
 
-For the Kindle, read the generated key with:
+For the Kindle relay, read the generated key with:
 
 ```bash
 gcloud secrets versions access latest \
@@ -170,9 +170,13 @@ gcloud secrets versions access latest \
   --project=kindle-screen
 ```
 
-Set the launch URL's `exec` value to
-`<Cloud-Run-URL>/kindle/events` and its `key` value to that secret. Keep the
-key in the Kindle's local launcher configuration, not in this repository.
+Set the Apps Script project's `KINDLE_ACCESS_KEY` script property to that
+secret and its `CLOUD_RUN_URL` property to the service origin. Set the
+Kindle launch URL's `exec` value to the Apps Script deployment URL and its
+`key` value to the same secret. The relay forwards the key in the
+`X-Kindle-Access-Key` header. Keep the key in Secret Manager, Apps Script
+properties, and the Kindle's local launcher configuration, not in this
+repository.
 
 ## Behavior and limits
 
@@ -195,10 +199,28 @@ key in the Kindle's local launcher configuration, not in this repository.
 - The six-hour maintenance job reconciles missed push alerts and renews
   channels within 36 hours of expiration.
 - Display polls read Firestore, not Calendar. Firestore stores one snapshot
-  document; the Kindle and the web app each read that document once per poll.
-- One Kindle plus one browser at a 10-second interval is about 17,280 snapshot
-  reads per day and 518,400 Cloud Run requests per month. That is within the
-  published free allowances for one eligible Firestore database and Cloud
-  Run, assuming other project usage remains below the limits.
+  document. The website reads Google Calendar directly and does not use it.
+  Apps Script shares one cached snapshot across all Kindles, refreshing it
+  every 30 seconds by day and every 60 seconds from 1 AM to 6 AM Pacific.
+- The shared Kindle relay is about 2,580 snapshot reads and Cloud Run
+  requests per day, or about 77,400 requests per month. One Kindle still
+  calls Apps Script every 10 seconds; additional Kindles increase Apps Script
+  executions, not the normal Cloud Run fetch rate.
+- About 2,580 Apps Script URL Fetch calls per day is below the consumer
+  account quota of 20,000 per day. The quota is shared with other scripts;
+  cache eviction or upstream errors can cause extra fetches.
+- Each Kindle still invokes the Apps Script web app every 10 seconds, or
+  about 8,640 executions per day per device. Apps Script allows 30
+  simultaneous executions per user, so the shared cache scales Cloud Run
+  reads but does not make the web-app front door unlimited.
+- Cloud Run gzip-compresses JSON and JSONP snapshots larger than 1 KiB when
+  the client accepts gzip. The Apps Script relay requests gzip and decodes it
+  before returning JSONP to the Kindle.
+- Cloud Run internet egress has a separate 1 GiB monthly free allowance in
+  North America. Gzip reduces snapshot egress, but actual charges still
+  depend on compressed response sizes and other project traffic. The deployed
+  Kindle JSONP response measured about 2.7 KiB compressed, which at the relay
+  schedule above is about 0.2 GiB/month. Larger snapshots or other project
+  traffic can exceed the allowance.
 - `services/calendar-sync/test` covers date conversion, deduplication,
   authorization checks, debouncing, and API request construction.

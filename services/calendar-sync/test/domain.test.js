@@ -50,10 +50,11 @@ test('normalizes timed and all-day events and preserves owner RSVP', () => {
   assert.equal(event.allDay, false)
 })
 
-test('deduplicates exact title and interval while merging calendar ownership', () => {
+test('deduplicates different event IDs by title and interval while merging ownership', () => {
   const events = [
     { title: 'Later', start: 20, end: 30 },
     {
+      id: 'event-a',
       title: 'Same',
       start: 10,
       end: 15,
@@ -62,6 +63,7 @@ test('deduplicates exact title and interval while merging calendar ownership', (
       rsvpByEmail: { 'one@example.com': null },
     },
     {
+      id: 'event-b',
       title: 'Same',
       start: 10,
       end: 15,
@@ -69,14 +71,14 @@ test('deduplicates exact title and interval while merging calendar ownership', (
       calendar: 'B calendar',
       rsvpByEmail: { 'two@example.com': 'tentative' },
     },
-    { title: 'Same', start: 10, end: 16 },
+    { id: 'event-c', title: 'Same', start: 10, end: 16 },
   ]
   const result = dedupeAndSortEvents(events, 2)
   assert.deepEqual(
-    result.map((event) => [event.title, event.end]),
+    result.map((event) => [event.id, event.title, event.end]),
     [
-      ['Same', 15],
-      ['Same', 16],
+      ['event-a', 'Same', 15],
+      ['event-c', 'Same', 16],
     ],
   )
   assert.deepEqual(result[0].calendarIds, ['a', 'b'])

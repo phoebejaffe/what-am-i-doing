@@ -74,11 +74,13 @@ quiet seconds, advances per-calendar sync tokens, and refreshes affected
 event windows into Firestore. Cloud Tasks handles the delayed refresh; Cloud
 Scheduler runs reconciliation and channel renewal every six hours. The Kindle
 reads that snapshot through a key-protected JSONP endpoint without polling
-the Calendar API.
+the Calendar API. The Apps Script web
+app is a legacy-TLS-compatible JSONP relay for the Kindle.
 
 The deploy guide is
 [`services/calendar-sync/README.md`](services/calendar-sync/README.md). The
-existing Apps Script endpoint remains available as a rollback path.
+Apps Script code can still fall back to direct Calendar reads when its
+`CLOUD_RUN_URL` script property is unset.
 
 ## Kindle Paperwhite 1 display
 
@@ -88,33 +90,36 @@ unchanged into `dist` by Vite and will be published at
 `/what-am-i-doing/kindle.html` on the next GitHub Pages deployment.
 
 The Kindle page polls a JSONP endpoint every 10 seconds and updates the
-countdown client-side. With the sync backend, set `exec` to
-`<Cloud-Run-URL>/kindle/events`; without it, the legacy Apps Script endpoint
-still works. JSONP keeps the page compatible with the PW1's old browser.
+countdown client-side. Set `exec` to the Apps Script web app URL. All Kindles
+share its snapshot cache. Apps Script fetches `<Cloud-Run-URL>/kindle/events`
+every 30 seconds from 6 AM to 1 AM Pacific, and every 60 seconds from 1 AM
+through 5:59 AM Pacific. Cloud Run reads the shared Firestore snapshot.
+JSONP keeps the page compatible with the PW1's old browser.
 The launcher can also copy `kindle.html` onto the Kindle and open it as a
 local file, avoiding GitHub Pages TLS on the device; configuration can live
 in the URL fragment so the access key is not sent in the static-page HTTP
 request.
 
-Legacy Apps Script setup, retained for rollback:
+Apps Script relay setup:
 
 1. Commit and push this repository so `kindle.html` reaches GitHub Pages.
 2. Open <https://script.google.com/home/projects/create> while signed in to
    the Google account whose calendar should be displayed.
 3. Replace the editor contents with `apps-script/Code.gs`. In project
    settings, enable **Show appsscript.json**, then replace that manifest with
-   `apps-script/appsscript.json`; this keeps the authorization read-only.
-4. Set `ACCESS_KEY` to a long random alphanumeric string. Deploy as a web
-   app. Execute as **Me**; access **Anyone**. Authorize Calendar access.
-   “Anyone” means no Google login; the random key is the access control.
-   Anyone with the complete URL can read the agenda, so treat it as a secret.
-5. Verify in a normal browser:
-   `<web-app-url>?key=<ACCESS_KEY>&demo=1` should return JSON.
-6. Build the Kindle URL as:
-   `https://phoebejaffe.github.io/what-am-i-doing/kindle.html#exec=<url-encoded-web-app-url>&key=<ACCESS_KEY>`
-   Add `&demo=1` while testing without real events.
-7. To use multiple calendars, open `<web-app-url>?key=<ACCESS_KEY>&list=1`,
-   copy desired IDs into `CALENDAR_IDS`, save a new version, and redeploy.
+   `apps-script/appsscript.json`; it includes Calendar read and external
+   request scopes.
+4. In **Project Settings → Script Properties**, set `KINDLE_ACCESS_KEY` to
+   the same value as the Cloud Run `calendar-sync-kindle-key` secret, and set
+   `CLOUD_RUN_URL` to the Cloud Run service origin without a trailing slash.
+   Keep both values out of source control.
+5. Deploy as a web app. Execute as **Me** and set access to **Anyone**. The
+   shared key remains the access control for the JSONP endpoint.
+6. Set the Kindle launch configuration's `exec` value to the Apps Script
+   deployment URL and keep its existing `key` value. The relay sends the
+   Cloud Run key in an HTTPS header, not in the Cloud Run URL.
+7. To roll back to direct Calendar reads, remove the `CLOUD_RUN_URL` script
+   property. The `KINDLE_ACCESS_KEY` property is still required.
 
 The endpoint defaults to the primary calendar. The page is designed for the
 PW1's roughly 758×1024 portrait display and ES5-era WebKit engine. It

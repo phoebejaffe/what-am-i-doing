@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto'
+import { gzipSync } from 'node:zlib'
 import { isJsonpCallback } from './domain.js'
 
 function sameSecret(left, right) {
@@ -7,14 +8,30 @@ function sameSecret(left, right) {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-function json(res, status, value) {
-  const body = JSON.stringify(value)
+function encodeBody(req, body) {
+  const plain = Buffer.from(body)
+  const acceptsGzip = /\bgzip\b/i.test(req?.headers?.['accept-encoding'] ?? '')
+  if (!acceptsGzip || plain.length < 1024) {
+    return { body: plain, headers: {} }
+  }
+  return {
+    body: gzipSync(plain),
+    headers: {
+      'Content-Encoding': 'gzip',
+      Vary: 'Accept-Encoding',
+    },
+  }
+}
+
+function json(res, status, value, req) {
+  const encoded = encodeBody(req, JSON.stringify(value))
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    'Content-Length': Buffer.byteLength(body),
+    ...encoded.headers,
+    'Content-Length': encoded.body.length,
   })
-  res.end(body)
+  res.end(encoded.body)
 }
 
 function readBody(req, limit = 16_384) {
@@ -54,15 +71,28 @@ function applyCors(req, res, allowedOrigins) {
   return true
 }
 
-function sendJsonp(res, callback, status, value) {
-  const body = `${callback}(${JSON.stringify(value)});`
+function sendJsonp(req, res, callback, status, value) {
+  const encoded = encodeBody(req, `${callback}(${JSON.stringify(value)});`)
   res.writeHead(status, {
     'Content-Type': 'application/javascript; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
-    'Content-Length': Buffer.byteLength(body),
+    ...encoded.headers,
+    'Content-Length': encoded.body.length,
   })
-  res.end(body)
+  res.end(encoded.body)
+}
+
+const KINDLE_PAGE_URL =
+  'https://phoebejaffe.github.io/what-am-i-doing/kindle.html'
+const KINDLE_PAGE_CACHE_MS = 60_000
+
+async function fetchKindlePageUpstream() {
+  const response = await fetch(KINDLE_PAGE_URL)
+  if (!response.ok) {
+    throw new Error(`Kindle page upstream returned ${response.status}`)
+  }
+  return Buffer.from(await response.arrayBuffer())
 }
 
 export function createHandler({
@@ -72,7 +102,36 @@ export function createHandler({
   verifyTaskIdentity,
   verifyUserToken,
   logger = console,
+  kindlePageUpstream = fetchKindlePageUpstream,
+  now = () => Date.now(),
 }) {
+  const kindlePageCache = { fetchedAt: 0, body: null, version: null }
+  async function kindlePageSnapshot() {
+    if (
+      kindlePageCache.body &&
+      now() - kindlePageCache.fetchedAt < KINDLE_PAGE_CACHE_MS
+    ) {
+      return kindlePageCache
+    }
+    const body = await kindlePageUpstream()
+    const match = /WAID_PAGE_VERSION\s*=\s*['"]([^'"]+)['"]/.exec(
+      body.toString('utf8'),
+    )
+    kindlePageCache.body = body
+    kindlePageCache.version = match ? match[1] : null
+    kindlePageCache.fetchedAt = now()
+    return kindlePageCache
+  }
+  async function kindlePageBody() {
+    return (await kindlePageSnapshot()).body
+  }
+  async function kindlePageVersion() {
+    try {
+      return (await kindlePageSnapshot()).version
+    } catch {
+      return null
+    }
+  }
   return async function handle(req, res) {
     const url = new URL(req.url, 'https://calendar-sync.invalid')
     const path = url.pathname
@@ -108,26 +167,36 @@ export function createHandler({
           })
         }
         if (path === '/v1/calendars') {
-          return json(res, 200, {
-            ok: true,
-            calendars: state.calendars ?? [],
-          })
+          return json(
+            res,
+            200,
+            {
+              ok: true,
+              calendars: state.calendars ?? [],
+            },
+            req,
+          )
         }
         if (path === '/v1/events') {
-          return json(res, 200, {
-            ok: true,
-            now: Date.now(),
-            events: (state.events ?? []).map((event) => {
-              const { rsvpByEmail, ...publicEvent } = event
-              return {
-                ...publicEvent,
-                rsvp:
-                  rsvpByEmail?.[String(identity?.email ?? '').toLowerCase()] ??
-                  event.rsvp ??
-                  null,
-              }
-            }),
-          })
+          return json(
+            res,
+            200,
+            {
+              ok: true,
+              now: Date.now(),
+              events: (state.events ?? []).map((event) => {
+                const { rsvpByEmail, ...publicEvent } = event
+                return {
+                  ...publicEvent,
+                  rsvp:
+                    rsvpByEmail?.[String(identity?.email ?? '').toLowerCase()] ??
+                    event.rsvp ??
+                    null,
+                }
+              }),
+            },
+            req,
+          )
         }
         return json(res, 404, { ok: false, error: 'Not found.' })
       } catch (error) {
@@ -146,11 +215,13 @@ export function createHandler({
       const callback = url.searchParams.get('callback') ?? ''
       const respond = (status, value) => {
         if (isJsonpCallback(callback)) {
-          return sendJsonp(res, callback, status, value)
+          return sendJsonp(req, res, callback, status, value)
         }
         return json(res, status, value)
       }
-      if (!sameSecret(url.searchParams.get('key'), config.kindleAccessKey)) {
+      const suppliedKey =
+        req.headers['x-kindle-access-key'] ?? url.searchParams.get('key')
+      if (!sameSecret(suppliedKey, config.kindleAccessKey)) {
         return respond(401, { ok: false, error: 'Missing or incorrect access key.' })
       }
       try {
@@ -164,6 +235,7 @@ export function createHandler({
         return respond(200, {
           ok: true,
           now: Date.now(),
+          pageVersion: await kindlePageVersion(),
           events: (state.events ?? []).map((event) => {
             const { rsvpByEmail, ...publicEvent } = event
             return {
@@ -178,6 +250,24 @@ export function createHandler({
         return respond(500, {
           ok: false,
           error: 'Could not read calendar data.',
+        })
+      }
+    }
+
+    if ((path === '/kindle.html' || path === '/kindle') && req.method === 'GET') {
+      try {
+        const body = await kindlePageBody()
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'Content-Length': body.length,
+        })
+        return res.end(body)
+      } catch (error) {
+        logger.error('Kindle page proxy failed', error)
+        return json(res, 502, {
+          ok: false,
+          error: 'Could not load the Kindle page.',
         })
       }
     }

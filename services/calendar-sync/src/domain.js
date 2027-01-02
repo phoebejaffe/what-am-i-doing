@@ -113,6 +113,7 @@ export function normalizeCalendarEvent(
   calendarId,
   ownerEmails,
   timeZone,
+  ownerCalendarIds = [],
 ) {
   if (
     !item ||
@@ -149,6 +150,16 @@ export function normalizeCalendarEvent(
       responseStatusForOwner(item.attendees, email),
     ]),
   )
+  const participantEmails = new Set([
+    ...(item.attendees ?? []).map((attendee) =>
+      String(attendee.email ?? '').toLowerCase(),
+    ),
+    String(item.organizer?.email ?? '').toLowerCase(),
+  ])
+  participantEmails.delete('')
+  const invitedCalendarIds = ownerCalendarIds.filter((id) =>
+    participantEmails.has(id.toLowerCase()),
+  )
 
   return {
     id: item.id,
@@ -159,6 +170,7 @@ export function normalizeCalendarEvent(
     allDay,
     rsvp: rsvpByEmail[ownerEmails[0]?.toLowerCase()] ?? null,
     rsvpByEmail,
+    ...(invitedCalendarIds.length ? { invitedCalendarIds } : {}),
   }
 }
 
@@ -188,6 +200,9 @@ function mergeCalendarCopy(target, source) {
   target.calendars = [...new Set(calendars)]
   target.calendarId = target.calendarId || source.calendarId
   target.calendar = target.calendar || source.calendar
+  target.ownerLabels = [
+    ...new Set([...(target.ownerLabels ?? []), ...(source.ownerLabels ?? [])]),
+  ]
   target.rsvp = target.rsvp ?? source.rsvp ?? null
   if (source.rsvpByEmail) {
     const merged = { ...target.rsvpByEmail }

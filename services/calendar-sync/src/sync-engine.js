@@ -69,6 +69,7 @@ export function createSyncEngine({
                   calendarId,
                   config.allowedEmails,
                   config.timeZone,
+                  config.calendarIds,
                 ),
               )
               .filter(Boolean)
@@ -86,14 +87,30 @@ export function createSyncEngine({
         }
       }),
     )
+    const calendarNameById = new Map(
+      calendarData.map(({ calendar }) => [
+        calendar.id.toLowerCase(),
+        calendar.summary,
+      ]),
+    )
+    const events = calendarData.flatMap(({ events: items }) =>
+      items.map((event) => {
+        const ownerLabels = new Set(event.ownerLabels ?? [])
+        if (event.calendar) ownerLabels.add(event.calendar)
+        for (const invitedCalendarId of event.invitedCalendarIds ?? []) {
+          const label = calendarNameById.get(invitedCalendarId.toLowerCase())
+          if (label) ownerLabels.add(label)
+        }
+        const snapshotEvent = { ...event, ownerLabels: [...ownerLabels] }
+        delete snapshotEvent.invitedCalendarIds
+        return snapshotEvent
+      }),
+    )
     return {
       snapshot: {
         now: snapshotNow,
         calendars: calendarData.map((item) => item.calendar),
-        events: dedupeAndSortEvents(
-          calendarData.flatMap((item) => item.events),
-          config.maxEvents,
-        ),
+        events: dedupeAndSortEvents(events, config.maxEvents),
       },
       syncTokens: Object.fromEntries(
         calendarData.map((item) => [item.calendar.id, item.syncToken]),

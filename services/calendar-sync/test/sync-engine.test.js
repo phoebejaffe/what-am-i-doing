@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createSyncEngine } from '../src/sync-engine.js'
 
-function setup() {
+function setup({ eventsByCalendar = null, calendarSummaries = {} } = {}) {
   let clock = Date.now()
   let state = {
     refreshGeneration: 0,
@@ -58,10 +58,11 @@ function setup() {
   const calendarApi = {
     async getCalendar(id) {
       apiCalls.push(['getCalendar', id])
-      return { summary: id.split('@')[0] }
+      return { summary: calendarSummaries[id] ?? id.split('@')[0] }
     },
     async listEvents(id, window) {
       apiCalls.push(['listEvents', id, window])
+      if (eventsByCalendar) return eventsByCalendar[id] ?? []
       return [
         {
           id: `event-${id}`,
@@ -218,4 +219,34 @@ test('a 410 sync-token response performs a full calendar sync before rebuilding 
   assert.equal(syncCalls.at(-2)[2].startsWith('sync-one@example.com-'), true)
   assert.equal(syncCalls.at(-1)[2], null)
   assert.equal(ctx.state().appliedGeneration, generation)
+})
+
+test('labels an event with both owners when both are invited from one calendar', async () => {
+  const ctx = setup({
+    calendarSummaries: {
+      'one@example.com': 'Phoebe',
+      'two@example.com': 'Masumi',
+    },
+    eventsByCalendar: {
+      'one@example.com': [
+        {
+          id: 'shared-event',
+          summary: 'Shared event',
+          start: { dateTime: '2026-12-30T10:00:00-08:00' },
+          end: { dateTime: '2026-12-30T10:30:00-08:00' },
+          attendees: [
+            { email: 'one@example.com' },
+            { email: 'two@example.com' },
+          ],
+        },
+      ],
+      'two@example.com': [],
+    },
+  })
+
+  await ctx.syncEngine.bootstrap()
+
+  const [event] = ctx.state().events
+  assert.deepEqual(event.ownerLabels, ['Phoebe', 'Masumi'])
+  assert.equal('invitedCalendarIds' in event, false)
 })

@@ -42,11 +42,8 @@ npm run dev            # http://localhost:3470
 ### Google OAuth
 
 Uses the same OAuth **Web application** client as Time Block (same GCP
-project `time-blocker-502417`), with `openid`, `email`, and read-only
-Calendar scopes:
+project `time-blocker-502417`), with only read-only Calendar scopes:
 
-- `openid`
-- `email`
 - `https://www.googleapis.com/auth/calendar.events.readonly`
 - `https://www.googleapis.com/auth/calendar.calendarlist.readonly`
 
@@ -66,19 +63,18 @@ visiting or reloading the app can silently refresh instead of signing in
 again. The stored refresh token is a deliberate tradeoff for this personal
 app; the requested scopes are read-only.
 
-When `VITE_CALENDAR_SYNC_URL` is set, the web app sends its access token to
-the sync backend. The backend checks the OAuth audience, granted scopes, and
-allowed email before returning the shared snapshot. Existing sessions without
-`openid` and `email` are cleared so the user can grant those scopes once.
+The website uses these tokens to query Google Calendar directly for the
+signed-in user's own calendars. It does not read the Kindle snapshot.
 
 ## Calendar sync backend
 
-`services/calendar-sync` is the optional Cloud Run backend. Calendar
-`events.watch` notifications go to its HTTPS webhook. It waits five quiet
-seconds, advances per-calendar sync tokens, and refreshes affected event
-windows into Firestore. Cloud Tasks handles the delayed refresh; Cloud
-Scheduler runs reconciliation and channel renewal every six hours. Both the
-web app and the Kindle can read that snapshot without polling the Calendar API.
+`services/calendar-sync` is the optional Cloud Run backend for the Kindle.
+Calendar `events.watch` notifications go to its HTTPS webhook. It waits five
+quiet seconds, advances per-calendar sync tokens, and refreshes affected
+event windows into Firestore. Cloud Tasks handles the delayed refresh; Cloud
+Scheduler runs reconciliation and channel renewal every six hours. The Kindle
+reads that snapshot through a key-protected JSONP endpoint without polling
+the Calendar API.
 
 The deploy guide is
 [`services/calendar-sync/README.md`](services/calendar-sync/README.md). The
@@ -134,15 +130,12 @@ event appears on both calendars.
 
 ## Data flow
 
-- With the backend configured, the calendar picker reads its list from Cloud
-  Run. Without it, the browser reads `calendarList.list` directly. Selection
-  persists in `localStorage` as `waid.calendars`; the auth session is
-  `waid.google-session`.
-- With the backend configured, Calendar `events.list` calls happen after
-  push notifications and during six-hour reconciliation, not on every
-  display poll. Without it, the browser falls back to direct Calendar reads.
-- The web app checks its configured source every 10 seconds and on focus or
-  visibility return. Kindle keeps its 10-second JSONP poll.
+- The website reads `calendarList.list` directly for the signed-in account.
+  Selection persists in `localStorage` as `waid.calendars`; the auth session
+  is `waid.google-session`.
+- The website polls Calendar `events.list` every 10 seconds and on focus or
+  visibility return. Kindle keeps its 10-second JSONP poll against the sync
+  snapshot.
 - Signing out keeps the saved calendar selection.
 
 ## Deploy (GitHub Pages)
@@ -151,11 +144,9 @@ Pushes to `main` build and publish to
 <https://phoebejaffe.github.io/what-am-i-doing/> via
 `.github/workflows/deploy.yml`. The workflow sets `VITE_BASE` to the repo
 path and injects `VITE_GOOGLE_CLIENT_ID` (public, not a secret), so no
-`.env` or OAuth secrets are needed in CI. Set the GitHub Actions repository
-variable `CALENDAR_SYNC_URL` to the Cloud Run service URL so the published
-site uses the shared snapshot. For sign-in to work on the deployed site,
-`https://phoebejaffe.github.io` must be added under Authorized JavaScript
-origins on the OAuth client — same console step as localhost.
+`.env` or OAuth secrets are needed in CI. For sign-in to work on the deployed
+site, `https://phoebejaffe.github.io` must be added under Authorized
+JavaScript origins on the OAuth client — same console step as localhost.
 
 ## Future improvements
 

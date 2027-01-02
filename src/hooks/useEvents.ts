@@ -7,8 +7,7 @@ import {
 } from '../lib/calendar'
 import { AuthError } from '../lib/google'
 
-// Poll the shared snapshot every 10 seconds when the sync backend is configured.
-// Without it, calendar.ts falls back to direct Calendar API reads.
+// Poll Google Calendar every 10 seconds while the display is open.
 const REFRESH_MS = 10_000
 
 export function useCalendars(token: string | null, onAuthError: () => void) {

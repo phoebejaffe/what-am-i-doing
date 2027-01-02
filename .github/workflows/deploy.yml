@@ -29,7 +29,6 @@ jobs:
           VITE_BASE: /what-am-i-doing/
           # Public OAuth client ID — embedded in the bundle, not a secret.
           VITE_GOOGLE_CLIENT_ID: 597708660954-lcc1jjlb2da9ffkgj3viaa5arkt4ktqj.apps.googleusercontent.com
-          VITE_CALENDAR_SYNC_URL: ${{ vars.CALENDAR_SYNC_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

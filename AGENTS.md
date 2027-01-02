@@ -105,5 +105,9 @@ E-ink display lessons (PW1 hardware):
   the version stamp diagnostics before believing layout math.
   Hiding the Pillow bars before browser launch (launcher v22) did not
   change it: still `ih897` on device.
+- The launcher (`kindle/start-web-display.sh`) restores the Kindle UI from
+  a background watcher. The device has no `setsid`, `nohup` or `xwininfo`;
+  the watcher survives the launcher exiting only because it traps
+  HUP/INT/TERM. Keep it from holding files open on `/mnt/us`.
 - E-ink ghosts: stale text echoes after repaints are display artifacts,
   not necessarily rendering bugs.

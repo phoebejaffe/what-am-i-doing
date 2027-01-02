@@ -137,6 +137,20 @@ if [ -f "$CFG" ]; then
         else
             echo "exit hook: unsupported visit handler" >> "$LOG"
         fi
+        # Experiment: the page view stays 897px tall inside a 1024px window.
+        # Rotating to landscape and back makes the browser lay it out again.
+        if grep -q 'WAID-ROTATE' "$BJS"; then
+            echo "rotate hook: already installed" >> "$LOG"
+        else
+            sed 's|j.info("initialized");};|j.info("initialized");/*WAID-ROTATE*/setTimeout(function(){i.device.orientation="landscape";setTimeout(function(){i.device.orientation="portrait";},6000);},12000);/*WAID-ROTATE-END*/};|' "$BJS" > "$BJS.new"
+            if grep -q 'WAID-ROTATE' "$BJS.new"; then
+                mv "$BJS.new" "$BJS"
+                echo "rotate hook: installed" >> "$LOG"
+            else
+                rm -f "$BJS.new"
+                echo "rotate hook: insertion failed" >> "$LOG"
+            fi
+        fi
         cp "$BJS" "$DEBUG_DIR/browser.js" 2>/dev/null
     else
         echo "exit hook: browser.js not found" >> "$LOG"
@@ -239,7 +253,8 @@ window_tree()
     echo "--- windows $1 resize ---" >> "$LOG"
     DISPLAY=:0.0 xwininfo -root -tree 2>&1 | head -n 40 | sed 's/key=[^&[:space:]]*/key=REDACTED/g' >> "$LOG"
 }
-sleep 8
+# The rotation runs about 12 to 18 seconds after the browser loads.
+sleep 30
 window_tree before
 OUTPUT=$(lipc-set-prop com.lab126.winmgr debugInfo resizeAppWindow 2>&1)
 echo "watcher: resize-app-window exit: $? $OUTPUT" >> "$LOG"
@@ -272,6 +287,11 @@ CFG=/var/local/mesquite/browser/config.xml
 if [ -f "$CFG" ] && grep -q 'viewmodes="fullscreen"' "$CFG" 2>/dev/null; then
     sed 's/viewmodes="fullscreen"/viewmodes="application"/g' "$CFG" > "$CFG.new" && mv "$CFG.new" "$CFG"
     echo "watcher: browser viewmodes restored to application" >> "$LOG"
+fi
+BJS=/var/local/mesquite/browser/javascripts/browser.js
+if grep -q 'WAID-ROTATE' "$BJS" 2>/dev/null; then
+    sed 's|/\*WAID-ROTATE\*/.*/\*WAID-ROTATE-END\*/||' "$BJS" > "$BJS.new" && mv "$BJS.new" "$BJS"
+    echo "watcher: rotate hook removed" >> "$LOG"
 fi
 rm -f /tmp/webdisplay-watcher.pid
 echo "watcher: restore complete; exiting" >> "$LOG"

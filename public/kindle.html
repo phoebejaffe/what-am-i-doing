@@ -91,8 +91,9 @@ body{width:100%;max-width:758px;height:100%;overflow:hidden}
 .eventBar.ownerUnknown{background:#000}
 .eventBar.futureEvent{opacity:.6}
 .eventBar.futureEvent.ownerUnknown{background:#999}
-.nowLine{position:absolute;top:-2px;bottom:0;border-left:4px solid #000}
-.nowLabel{position:absolute;top:-16px;width:40px;margin-left:-18px;text-align:center;font-size:11px;line-height:12px;color:#777}
+.nowLine{position:absolute;top:-4px;bottom:0;border-left:4px solid #000}
+.nowLabel{position:absolute;top:-18px;width:40px;margin-left:-18px;text-align:center;font-size:11px;line-height:12px;color:#444}
+html.waid-dark .nowLabel{color:#aaa}
 .tick{position:absolute;top:0;bottom:0;border-left:1px solid #ddd}
 .timelineMajorTick{position:absolute;bottom:-10px;height:10px;border-left:3px solid #000}
 .timelineMinorTick{position:absolute;bottom:-4px;height:4px;border-left:1px solid #555}
@@ -201,7 +202,7 @@ window.onerror = function (message, source, line) {
 <script>
 (function () {
   var POLL_MS = 10000;
-  var WAID_PAGE_VERSION = 'v2027-01-01i';
+  var WAID_PAGE_VERSION = 'v2027-01-01j';
   var REQUEST_TIMEOUT_MS = 18000;
   var CLASSIC_AGENDA_ROWS = 7;
   var TIMELINE_MINUTES_BEFORE = 30;

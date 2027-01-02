@@ -231,15 +231,20 @@ case "$ACTIVE" in
     *) echo "watcher: browser never became active; exiting" >> "$LOG"; exit 0 ;;
 esac
 echo "watcher: browser active; watching for exit" >> "$LOG"
-# Diagnostic: which window owns the strip the page cannot reach?
+# Stretch the browser window over the whole panel using the window manager's
+# own debug command, and record the window sizes before and after. This
+# shell has no `command` builtin, so run tools directly and log any error.
+window_tree()
+{
+    echo "--- windows $1 resize ---" >> "$LOG"
+    DISPLAY=:0.0 xwininfo -root -tree 2>&1 | head -n 40 | sed 's/key=[^&[:space:]]*/key=REDACTED/g' >> "$LOG"
+}
 sleep 8
-if command -v xwininfo >/dev/null 2>&1; then
-    echo "--- window tree ---" >> "$LOG"
-    DISPLAY=:0.0 xwininfo -root -tree 2>&1 | head -n 60 | sed 's/key=[^&[:space:]]*/key=REDACTED/g' >> "$LOG"
-    echo "--- end window tree ---" >> "$LOG"
-else
-    echo "window tree: xwininfo unavailable" >> "$LOG"
-fi
+window_tree before
+OUTPUT=$(lipc-set-prop com.lab126.winmgr debugInfo resizeAppWindow 2>&1)
+echo "watcher: resize-app-window exit: $? $OUTPUT" >> "$LOG"
+sleep 3
+window_tree after
 # Two misses in a row, so a momentary app switch does not restore early.
 MISSES=0
 while [ $MISSES -lt 2 ]; do

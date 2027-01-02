@@ -103,5 +103,7 @@ E-ink display lessons (PW1 hardware):
   panel: the bottom ~127px of the screen is unreachable by page content
   (window-geometry issue, launcher-side). Check `window.innerHeight` in
   the version stamp diagnostics before believing layout math.
+  Hiding the Pillow bars before browser launch (launcher v22) did not
+  change it: still `ih897` on device.
 - E-ink ghosts: stale text echoes after repaints are display artifacts,
   not necessarily rendering bugs.

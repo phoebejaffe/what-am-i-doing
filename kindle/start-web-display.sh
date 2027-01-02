@@ -204,6 +204,70 @@ HIDE_STATUS_BAR='{"pillowId":"default_status_bar","function":"nativeBridge.hideM
 HIDE_SEARCH_BAR='{"pillowId":"search_bar","function":"nativeBridge.hideMe();"}'
 try_lipc rehide-status-bar com.lab126.pillow interrogatePillow "$HIDE_STATUS_BAR"
 try_lipc rehide-search-bar com.lab126.pillow interrogatePillow "$HIDE_SEARCH_BAR"
+# Install the exit watcher. The dashboard HOME link backs out of the browser,
+# which makes the browser leave the foreground; this daemon notices and
+# restores the status bar, search bar, screensaver, and the browser's normal
+# chrome so the Kindle is fully usable again. All restoration happens here in
+# the shell, where lipc is proven to work, instead of inside browser.js.
+cat > /tmp/webdisplay-watcher.sh <<'WEOF'
+#!/bin/sh
+LOG=/mnt/us/webdisplay-start.log
+ACTIVE=""
+N=0
+while [ $N -lt 24 ]; do
+    sleep 5
+    N=$((N+1))
+    ACTIVE=$(lipc-get-prop com.lab126.appmgrd activeApp 2>/dev/null)
+    case "$ACTIVE" in
+        *browser*) break ;;
+    esac
+done
+case "$ACTIVE" in
+    *browser*) ;;
+    *) echo "watcher: browser never became active; exiting" >> "$LOG"; exit 0 ;;
+esac
+echo "watcher: browser active; watching for exit" >> "$LOG"
+# Diagnostic: which window owns the strip the page cannot reach?
+sleep 8
+if command -v xwininfo >/dev/null 2>&1; then
+    echo "--- window tree ---" >> "$LOG"
+    DISPLAY=:0.0 xwininfo -root -tree 2>&1 | head -n 60 | sed 's/key=[^&[:space:]]*/key=REDACTED/g' >> "$LOG"
+    echo "--- end window tree ---" >> "$LOG"
+else
+    echo "window tree: xwininfo unavailable" >> "$LOG"
+fi
+# Two misses in a row, so a momentary app switch does not restore early.
+MISSES=0
+while [ $MISSES -lt 2 ]; do
+    sleep 2
+    ACTIVE=$(lipc-get-prop com.lab126.appmgrd activeApp 2>/dev/null)
+    case "$ACTIVE" in
+        *browser*) MISSES=0 ;;
+        *) MISSES=$((MISSES+1)) ;;
+    esac
+done
+echo "watcher: browser left foreground; restoring kindle chrome" >> "$LOG"
+lipc-set-prop com.lab126.pillow interrogatePillow '{"pillowId":"search_bar","function":"nativeBridge.showMe();"}' >/dev/null 2>&1
+lipc-set-prop com.lab126.pillow interrogatePillow '{"pillowId":"default_status_bar","function":"nativeBridge.showMe();"}' >/dev/null 2>&1
+lipc-set-prop com.lab126.powerd preventScreenSaver 0 >/dev/null 2>&1
+lipc-set-prop com.lab126.appmgrd stop "app://com.lab126.browser" >/dev/null 2>&1
+sleep 1
+CFG=/var/local/mesquite/browser/config.xml
+if [ -f "$CFG" ] && grep -q 'viewmodes="fullscreen"' "$CFG" 2>/dev/null; then
+    sed 's/viewmodes="fullscreen"/viewmodes="application"/g' "$CFG" > "$CFG.new" && mv "$CFG.new" "$CFG"
+    echo "watcher: browser viewmodes restored to application" >> "$LOG"
+fi
+rm -f /tmp/webdisplay-watcher.pid
+echo "watcher: restore complete; exiting" >> "$LOG"
+WEOF
+chmod +x /tmp/webdisplay-watcher.sh
+if [ -f /tmp/webdisplay-watcher.pid ]; then
+    kill $(cat /tmp/webdisplay-watcher.pid) 2>/dev/null || true
+fi
+nohup /tmp/webdisplay-watcher.sh >/dev/null 2>&1 &
+echo $! > /tmp/webdisplay-watcher.pid
+echo "watcher: installed with pid $(cat /tmp/webdisplay-watcher.pid)" >> "$LOG"
+
 ACTIVE_APP=$(lipc-get-prop com.lab126.appmgrd activeApp 2>&1)
 ACTIVE_APP=$(printf '%s' "$ACTIVE_APP" | sed 's/key=[^&[:space:]]*/key=REDACTED/g')
 echo "active app after launch: ${ACTIVE_APP:-unknown}" >> "$LOG"

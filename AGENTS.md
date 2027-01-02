@@ -2,9 +2,9 @@
 
 Full-screen "what am I doing right now" Google Calendar display, styled
 after the Time Block iOS Live Activity. Vite + React 19 + TypeScript
-(strict), no router, no state library, one stylesheet (`src/index.css`),
-no app-owned backend; auth reuses Time Block's existing token-exchange
-function.
+(strict), no router, no state library, one stylesheet (`src/index.css`).
+The optional app-owned Cloud Run calendar-sync backend was explicitly
+approved; auth still reuses Time Block's existing token-exchange function.
 
 ## Commands
 
@@ -12,6 +12,7 @@ function.
 npm run dev     # vite dev server (localhost:3470 via project.toml / sites)
 npm run build   # tsc -b && vite build (typecheck is part of the build)
 npm run lint    # oxlint
+(cd services/calendar-sync && npm test)
 ```
 
 `?demo` renders fake calendars/events without OAuth — use it for visual
@@ -57,9 +58,12 @@ fills.
   read-only-scopes app. `useGoogleSession` restores and refreshes it without
   user interaction.
 - Plain-`fetch` Calendar REST client in `src/lib/calendar.ts` (no gapi).
-- `useEvents` repolls every 10s — deliberately instead of `events.watch`
-  push, which would need a public webhook (server). Don't add gapi or a new
-  backend without asking.
+- `services/calendar-sync` handles Calendar push notifications, snapshots,
+  and public read endpoints. The web app uses it when
+  `VITE_CALENDAR_SYNC_URL` is configured; otherwise it falls back to direct
+  Calendar REST reads.
+- `useEvents` polls the configured snapshot every 10s. Do not add another
+  backend or change the existing auth service without asking.
 - `localStorage` keys are prefixed `waid.`.
 
 ## Linear
@@ -79,3 +83,25 @@ that linking failed rather than treating it as a blocker.
   uses `vmin`/`dvh`. Portrait stacks ring over agenda via the
   `max-aspect-ratio: 4/5` media query. Test narrow + short windows when
   changing layout.
+
+## Kindle dashboard (`public/kindle.html`)
+
+`public/kindle.html` is a self-contained dashboard for a jailbroken
+first-gen Kindle Paperwhite (2012 WebKit — no flexbox/grid/calc; use
+`display:table-cell` centering and bitmap tiles for patterns). The build
+extracts it into `dist/kindle-payload.js`; pushing to `main` deploys it
+via GitHub Pages → Apps Script relay → the Kindle self-updates within
+minutes. Design iteration happens here, never on-device.
+
+E-ink display lessons (PW1 hardware):
+
+- Small gray text is illegible on the e-ink screen even when it looks
+  fine in a desktop browser — `#999` at 11px cannot be read on device.
+  Anything meant to be read needs strong contrast (`#444` or darker in
+  light mode) and/or heavier weight. Verify with a real device photo.
+- The Mesquite browser viewport measures 758×897, not the full 758×1024
+  panel: the bottom ~127px of the screen is unreachable by page content
+  (window-geometry issue, launcher-side). Check `window.innerHeight` in
+  the version stamp diagnostics before believing layout math.
+- E-ink ghosts: stale text echoes after repaints are display artifacts,
+  not necessarily rendering bugs.

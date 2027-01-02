@@ -99,7 +99,7 @@ body{width:100%;max-width:758px;height:100%;overflow:hidden}
 .timelineTickLabel{position:absolute;top:0;width:60px;margin-left:-30px;text-align:center;white-space:nowrap}
 .timelineTickLabel.first{margin-left:0;text-align:left}
 .timelineTickLabel.last{margin-left:-60px;text-align:right}
-.versionTag{position:fixed;left:12px;bottom:0;font-size:11px;line-height:11px;color:#999;z-index:6;background:#fff}
+.versionTag{position:fixed;left:12px;bottom:2px;font-size:12px;line-height:12px;font-weight:bold;color:#444;z-index:6;background:#fff}
 
 /* Dark mode: grayscale inversion of every surface. */
 html.waid-dark{background:#000}
@@ -135,7 +135,7 @@ html.waid-dark .tick{border-left-color:#333}
 html.waid-dark .timelineMajorTick{border-left-color:#fff}
 html.waid-dark .timelineMinorTick{border-left-color:#aaa}
 html.waid-dark .timelineTickLabels{color:#fff}
-html.waid-dark .versionTag{background:#000;color:#777}
+html.waid-dark .versionTag{background:#000;color:#ccc}
 html.waid-dark .error{border-color:#fff}
 </style>
 </head>
@@ -200,7 +200,7 @@ window.onerror = function (message, source, line) {
 <script>
 (function () {
   var POLL_MS = 10000;
-  var WAID_PAGE_VERSION = 'v2027-01-01g';
+  var WAID_PAGE_VERSION = 'v2027-01-01h';
   var REQUEST_TIMEOUT_MS = 18000;
   var CLASSIC_AGENDA_ROWS = 7;
   var TIMELINE_MINUTES_BEFORE = 30;

@@ -212,6 +212,10 @@ try_lipc rehide-search-bar com.lab126.pillow interrogatePillow "$HIDE_SEARCH_BAR
 cat > /tmp/webdisplay-watcher.sh <<'WEOF'
 #!/bin/sh
 LOG=/mnt/us/webdisplay-start.log
+# Outlive the launcher, and hold nothing open on /mnt/us (that blocks USB).
+trap '' HUP INT TERM
+cd /
+echo "watcher: started, pid $$" >> "$LOG"
 ACTIVE=""
 N=0
 while [ $N -lt 24 ]; do
@@ -246,10 +250,17 @@ while [ $MISSES -lt 2 ]; do
         *) MISSES=$((MISSES+1)) ;;
     esac
 done
-echo "watcher: browser left foreground; restoring kindle chrome" >> "$LOG"
-lipc-set-prop com.lab126.pillow interrogatePillow '{"pillowId":"search_bar","function":"nativeBridge.showMe();"}' >/dev/null 2>&1
-lipc-set-prop com.lab126.pillow interrogatePillow '{"pillowId":"default_status_bar","function":"nativeBridge.showMe();"}' >/dev/null 2>&1
-lipc-set-prop com.lab126.powerd preventScreenSaver 0 >/dev/null 2>&1
+echo "watcher: browser left foreground (now ${ACTIVE:-unknown}); restoring kindle chrome" >> "$LOG"
+restore()
+{
+    LABEL="$1"
+    shift
+    OUTPUT=$(lipc-set-prop "$@" 2>&1)
+    echo "watcher: $LABEL exit: $? $OUTPUT" >> "$LOG"
+}
+restore show-search-bar com.lab126.pillow interrogatePillow '{"pillowId":"search_bar","function":"nativeBridge.showMe();"}'
+restore show-status-bar com.lab126.pillow interrogatePillow '{"pillowId":"default_status_bar","function":"nativeBridge.showMe();"}'
+restore allow-screensaver com.lab126.powerd preventScreenSaver 0
 lipc-set-prop com.lab126.appmgrd stop "app://com.lab126.browser" >/dev/null 2>&1
 sleep 1
 CFG=/var/local/mesquite/browser/config.xml
@@ -260,11 +271,18 @@ fi
 rm -f /tmp/webdisplay-watcher.pid
 echo "watcher: restore complete; exiting" >> "$LOG"
 WEOF
-chmod +x /tmp/webdisplay-watcher.sh
 if [ -f /tmp/webdisplay-watcher.pid ]; then
-    kill $(cat /tmp/webdisplay-watcher.pid) 2>/dev/null || true
+    kill -9 $(cat /tmp/webdisplay-watcher.pid) 2>/dev/null || true
 fi
-nohup /tmp/webdisplay-watcher.sh >/dev/null 2>&1 &
+# A new session keeps the watcher out of the launcher's process group.
+DETACH=""
+if command -v setsid >/dev/null 2>&1; then
+    DETACH=setsid
+elif command -v nohup >/dev/null 2>&1; then
+    DETACH=nohup
+fi
+echo "watcher: detaching with ${DETACH:-nothing}" >> "$LOG"
+$DETACH sh /tmp/webdisplay-watcher.sh </dev/null >/dev/null 2>&1 &
 echo $! > /tmp/webdisplay-watcher.pid
 echo "watcher: installed with pid $(cat /tmp/webdisplay-watcher.pid)" >> "$LOG"
 
